@@ -16,8 +16,8 @@ for png in *.png; do
     ffmpeg -hide_banner -loglevel error -y -i "$png" \
       -vf "scale=$t:-2:flags=lanczos:out_color_matrix=bt709,format=yuv420p" \
       -color_primaries bt709 -color_trc iec61966-2-1 -colorspace bt709 \
-      -c:v libsvtav1 -crf 30 -preset 6 -svtav1-params "enable-overlays=0" -frames:v 1 "$name-$t.avif" 2>/dev/null
-    cwebp -quiet -q 80 -resize "$t" 0 "$png" -o "$name-$t.webp"
+      -c:v libsvtav1 -crf 18 -preset 4 -svtav1-params "enable-overlays=0" -frames:v 1 "$name-$t.avif" 2>/dev/null
+    cwebp -quiet -q 92 -sharp_yuv -m 6 -resize "$t" 0 "$png" -o "$name-$t.webp"
     echo "$name-$t"
     (( t == w )) && break
   done
