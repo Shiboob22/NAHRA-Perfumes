@@ -1,15 +1,14 @@
 // TODO(client) placeholders still open — replace before launch:
-//   {price} / {السعر}            four.price (EN + AR)
 //   wa.me/20XXXXXXXXXX           WA below (WhatsApp number, intl format, no +)
-//   @{instagram}                 order.ig (EN + AR) and the href in components/Order.jsx
-//   {payment methods} / {طرق الدفع}  order.pay (EN + AR)
+//   IG below                     Instagram handle (link is hidden until set)
+const IG = ''; // TODO(client): Instagram handle without @ — the link stays hidden while empty
 const WA = 'https://wa.me/20XXXXXXXXXX?text='; // TODO(client): WhatsApp number
 const S = {
   en: {
     skip: 'Skip to content',
     nav: { scents: 'Scents', story: 'Story', craft: 'Craft', order: 'Order' },
     hero: { l1: 'Named for', l2: 'the river.', sub: 'Egypt has been making perfume along its river for five thousand years. Nahra brings the name home.', discover: 'Discover the four', caption: 'Cairo · No. 01–04 · 50 ml EDP', alt: 'The four NAHRA bottles — Abnous, Asal, Zahr and Nahra — on a limestone slab in warm Cairo light', altBottle: 'No. 04 NAHRA, 50 ml bottle with its arched paper label' },
-    four: { kicker: 'No. 01–04', title: 'The four', intro: 'Four eaux de parfum, 50 ml each, blended in Cairo in small numbered batches.', house: 'House original', size: '50 ml · EDP', price: '{price} EGP', order: 'Order' },
+    four: { kicker: 'No. 01–04', title: 'The four', intro: 'Four eaux de parfum, 50 ml each, blended in Cairo in small numbered batches.', house: 'House original', size: '50 ml · EDP', price: '650 EGP', order: 'Order' },
     story: {
       kicker: 'The story', alt: 'Worn limestone steps leading into the Nile at golden hour, a felucca sailing past the Cairo shore', caption: 'The Nile, Cairo',
       beats: [
@@ -38,14 +37,14 @@ const S = {
         { q: 'Can I pray wearing perfume with alcohol?', a: 'Egypt’s Dar al-Ifta has ruled that alcohol in perfume is permitted.', link: 'Read the fatwa' }
       ]
     },
-    order: { kicker: 'Order', wa: 'Order on WhatsApp', ig: 'Instagram · @{instagram}', delivery: 'Delivery across Egypt', pay: 'Payment: {payment methods}', msg: 'Hello NAHRA, I’d like to order.', msgOne: (n, name) => `Hello NAHRA, I’d like to order No. ${n} ${name} (50 ml).`, label: (n, name) => `Order No. ${n} ${name} on WhatsApp` },
+    order: { kicker: 'Order', wa: 'Order on WhatsApp', ig: 'Instagram · @{instagram}', delivery: 'Delivery across Egypt', pay: 'Payment: InstaPay', msg: 'Hello NAHRA, I’d like to order.', msgOne: (n, name) => `Hello NAHRA, I’d like to order No. ${n} ${name} (50 ml).`, label: (n, name) => `Order No. ${n} ${name} on WhatsApp` },
     foot: { made: 'Made in Cairo' }
   },
   ar: {
     skip: 'انتقل إلى المحتوى',
     nav: { scents: 'العطور', story: 'الحكاية', craft: 'الصنعة', order: 'اطلب' },
     hero: { l1: 'سُمّيت على اسم', l2: 'النهر.', sub: 'مصر تصنع العطر على ضفاف نهرها منذ خمسة آلاف عام. ونهرة تعيد الاسم إلى بيته.', discover: 'اكتشف الأربعة', caption: 'القاهرة · رقم ٠١–٠٤ · ٥٠ مل أو دو بارفان', alt: 'زجاجات نهرة الأربع — أبنوس وعسل وزهر ونهرة — على حجر جيري في ضوء القاهرة الدافئ', altBottle: 'نهرة رقم ٠٤، زجاجة ٥٠ مل بملصقها الورقي المقوّس' },
-    four: { kicker: 'رقم ٠١–٠٤', title: 'الأربعة', intro: 'أربعة عطور أو دو بارفان، ٥٠ مل لكلٍّ منها، تُمزج في القاهرة على دفعات صغيرة مرقّمة.', house: 'عطر الدار', size: '٥٠ مل · أو دو بارفان', price: '{السعر} ج.م', order: 'اطلب' },
+    four: { kicker: 'رقم ٠١–٠٤', title: 'الأربعة', intro: 'أربعة عطور أو دو بارفان، ٥٠ مل لكلٍّ منها، تُمزج في القاهرة على دفعات صغيرة مرقّمة.', house: 'عطر الدار', size: '٥٠ مل · أو دو بارفان', price: '٦٥٠ ج.م', order: 'اطلب' },
     story: {
       kicker: 'الحكاية', alt: 'درجات من الحجر الجيري تنزل إلى النيل في ساعة الغروب، وفلوكة تبحر أمام شاطئ القاهرة', caption: 'النيل، القاهرة',
       beats: [
@@ -74,7 +73,7 @@ const S = {
         { q: 'هل يمكنني الصلاة وأنا أضع عطراً فيه كحول؟', a: 'أفتت دار الإفتاء المصرية بأن الكحول في العطر جائز.', link: 'اقرأ الفتوى' }
       ]
     },
-    order: { kicker: 'اطلب', wa: 'اطلب عبر واتساب', ig: 'إنستغرام · @{instagram}', delivery: 'توصيل لكل محافظات مصر', pay: 'الدفع: {طرق الدفع}', msg: 'مرحباً نهرة، أريد أن أطلب.', msgOne: (n, name) => `مرحباً نهرة، أريد طلب رقم ${n} ${name} (٥٠ مل).`, label: (n, name) => `اطلب رقم ${n} ${name} عبر واتساب` },
+    order: { kicker: 'اطلب', wa: 'اطلب عبر واتساب', ig: 'إنستغرام · @{instagram}', delivery: 'توصيل لكل محافظات مصر', pay: 'الدفع: إنستاباي', msg: 'مرحباً نهرة، أريد أن أطلب.', msgOne: (n, name) => `مرحباً نهرة، أريد طلب رقم ${n} ${name} (٥٠ مل).`, label: (n, name) => `اطلب رقم ${n} ${name} عبر واتساب` },
     foot: { made: 'صُنع في القاهرة' }
   }
 };
@@ -91,4 +90,4 @@ const SCENTS = [
 const ROMAN = ['I', 'II', 'III'];
 const OFFS = ['0%', '30%', '12%'];
 
-export { WA, S, SCENTS, ROMAN, OFFS };
+export { WA, IG, S, SCENTS, ROMAN, OFFS };
