@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -14,20 +14,23 @@ export const getLenis = () => lenisInstance;
 // Resolves when the hero may start entering (intro halves begin to split, or no intro plays).
 let resolveIntro;
 export const introDone = new Promise(r => { resolveIntro = r; });
-export const skipIntro = () => resolveIntro();
+// True while the overlay is up; useSmoothScroll locks a freshly created Lenis if so.
+let introActive = true;
+export const skipIntro = () => { introActive = false; resolveIntro(); };
 
 /** Brass river line draws, NAHRA forms, the screen splits. Resolves introDone when the split starts. */
 export function useIntro(overlayRef, onEnd) {
+  const endRef = useRef(onEnd);
+  endRef.current = onEnd;
   useLayoutEffect(() => {
     const el = overlayRef.current;
     if (!el) return;
     const q = s => el.querySelectorAll(s);
     const tl = gsap.timeline({
-      onComplete: () => { resolveIntro(); getLenis()?.start(); onEnd(); },
+      onComplete: () => { introActive = false; resolveIntro(); getLenis()?.start(); endRef.current(); },
     });
-    // Lenis is created after this effect runs, so stop it on the first tick instead of now.
-    tl.call(() => getLenis()?.stop(), null, 0)
-      .fromTo(q('[data-intro-line]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
+    getLenis()?.stop();
+    tl.fromTo(q('[data-intro-line]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
       .from(q('[data-intro-en] > span'), { yPercent: 100, duration: 0.5, stagger: 0.04, ease: 'expo.out' }, 0.45)
       .from(q('[data-intro-ar]'), { opacity: 0, duration: 0.4 }, 0.7)
       .call(resolveIntro, null, 1.05)
@@ -42,7 +45,7 @@ export function useIntro(overlayRef, onEnd) {
       tl.kill();
       getLenis()?.start();
     };
-  }, [overlayRef, onEnd]);
+  }, [overlayRef]);
   return introDone;
 }
 
@@ -58,6 +61,7 @@ export function useSmoothScroll() {
       touchMultiplier: 1.2,
     });
     lenisInstance = lenis;
+    if (introActive) lenis.stop();
     lenis.on('scroll', ScrollTrigger.update);
     const tick = time => lenis.raf(time * 1000);
     gsap.ticker.add(tick);

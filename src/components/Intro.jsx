@@ -13,7 +13,7 @@ export default function Intro({ onEnd }) {
           <path data-intro-line d="M1 0V100" pathLength="1" stroke="#9A6B2F" strokeWidth="1.5" vectorEffect="non-scaling-stroke" fill="none" strokeDasharray="1" strokeDashoffset="1" />
         </svg>
         <div className="intro__lockup">
-          <div className="intro__en" data-intro-en>
+          <div className="intro__en" lang="en" data-intro-en>
             {'NAHRA'.split('').map((c, i) => <span key={i}>{c}</span>)}
           </div>
           <span className="intro__ar" lang="ar" data-intro-ar>نهرة</span>
