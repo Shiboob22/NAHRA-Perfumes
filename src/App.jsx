@@ -1,8 +1,7 @@
 import { useRef } from 'react';
 import { S, WA } from './content.js';
 import { useLang } from './lib/lang.js';
-import { useBreakpoints } from './lib/useBreakpoints.js';
-import { useSmoothScroll, useHeroIntro, useScrollMotion } from './lib/motion.js';
+import { useDeferredMotion } from './lib/useDeferredMotion.js';
 import River from './components/River.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
@@ -14,28 +13,22 @@ import Faq from './components/Faq.jsx';
 import Order from './components/Order.jsx';
 import Footer from './components/Footer.jsx';
 
-export default function App() {
-  const rootRef = useRef(null);
-  const [lang, setLang, fadeRef] = useLang('en');
-  const { narrow, stack, portrait } = useBreakpoints();
-  const heroMode = !stack ? 'wide' : portrait ? 'stack' : 'mid';
-  const layoutKey = `${lang}|${narrow}|${heroMode}`;
-
-  useSmoothScroll();
-  useHeroIntro(rootRef);
-  useScrollMotion(rootRef, layoutKey);
+export default function App({ initialLang = 'en', requestedLang }) {
+  const rootRef = useRef(null), refreshMotionRef = useRef(null);
+  const Motion = useDeferredMotion();
+  const [lang, setLang, fadeRef] = useLang(initialLang, requestedLang);
 
   const t = S[lang], ar = lang === 'ar';
-  const ctx = { t, lang, ar, narrow, dir: ar ? 'rtl' : 'ltr', arrow: ar ? '←' : '→', waMain: WA + encodeURIComponent(t.order.msg) };
+  const ctx = { t, lang, ar, dir: ar ? 'rtl' : 'ltr', arrow: ar ? '←' : '→', waMain: WA + encodeURIComponent(t.order.msg) };
 
   return (
     <div ref={rootRef} className="root" dir={ctx.dir} lang={lang}>
-      <River rootRef={rootRef} lang={lang} layoutKey={layoutKey} />
+      <River rootRef={rootRef} contentRef={fadeRef} lang={lang} refreshRef={refreshMotionRef} />
       <div ref={fadeRef} style={{ transition: 'opacity 200ms ease' }}>
         <a href="#main" className="skip">{t.skip}</a>
         <Header {...ctx} setLang={setLang} />
-        <main id="main">
-          <Hero {...ctx} mode={heroMode} />
+        <main id="main" tabIndex={-1}>
+          <Hero {...ctx} />
           <Scents {...ctx} />
           <House {...ctx} />
           <Story {...ctx} />
@@ -45,6 +38,7 @@ export default function App() {
         </main>
         <Footer {...ctx} />
       </div>
+      {Motion && <Motion rootRef={rootRef} lang={lang} refreshRef={refreshMotionRef} />}
     </div>
   );
 }

@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "vite build && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "test:browser": "node --test scripts/browser-smoke.test.mjs",
+    "test:performance": "node scripts/check-performance.mjs"
   },
   "dependencies": {
     "gsap": "^3.12.5",
@@ -16,6 +18,8 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
+    "lighthouse": "13.6.0",
+    "playwright-core": "1.65.1",
     "vite": "^5.4.0"
   }
 }

@@ -1,17 +1,14 @@
 import { useEffect, useLayoutEffect } from 'react';
+import { useBreakpoints } from './useBreakpoints.js';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export const prefersReduced = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /** Lenis smooth scroll, driven by the GSAP ticker so ScrollTrigger stays in sync. */
-export function useSmoothScroll() {
+function useSmoothScroll() {
   useEffect(() => {
-    if (prefersReduced()) return;
     const lenis = new Lenis({
       duration: 1.25,
       easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -25,6 +22,7 @@ export function useSmoothScroll() {
     gsap.ticker.lagSmoothing(0);
 
     const onAnchor = e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target.closest?.('a[href^="#"]');
       const href = a?.getAttribute('href');
       if (!href || href.length < 2) return;
@@ -45,34 +43,20 @@ export function useSmoothScroll() {
   }, []);
 }
 
-/** One-time hero entrance: image wipes in, then headline / sub / CTAs rise out of a blur. */
-export function useHeroIntro(rootRef) {
-  useLayoutEffect(() => {
-    if (prefersReduced()) return;
-    const hero = rootRef.current?.querySelector('#top');
-    if (!hero) return;
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-      const img = hero.querySelector('[data-intro]');
-      if (img) tl.from(img, { clipPath: 'inset(0% 0% 0% 100%)', opacity: 0.4, duration: 1.6, ease: 'power4.inOut', clearProps: 'clipPath,opacity' }, 0);
-      tl.from(hero.querySelectorAll('[data-reveal]'), { opacity: 0, y: 36, filter: 'blur(8px)', duration: 1.2, stagger: 0.11, clearProps: 'filter' }, 0.35);
-    }, hero);
-    return () => ctx.revert();
-  }, [rootRef]);
-}
-
 /**
- * Scroll-linked motion. Rebuilt when layoutKey changes (language / breakpoint) so
+ * Scroll-linked motion. Rebuilt when the language or layout changes so
  * swapped-in elements get triggers. Revealed elements are flagged data-shown and
  * stay visible across rebuilds.
  */
-export function useScrollMotion(rootRef, layoutKey) {
+function useScrollMotion(rootRef, lang, narrow, mid) {
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root || prefersReduced()) return;
+    if (!root) return;
     const hero = root.querySelector('#top');
     const ctx = gsap.context(() => {
       root.querySelectorAll('[data-par]').forEach(img => {
+        if (narrow && img.hasAttribute('data-par-wide')) return;
+        if (mid && img.hasAttribute('data-par-hero')) return;
         const k = parseFloat(img.dataset.par) || 0.1;
         // <picture> is display:contents (no box), so trigger on the real image wrapper
         const wrap = img.closest('picture')?.parentElement ?? img.parentElement;
@@ -88,7 +72,13 @@ export function useScrollMotion(rootRef, layoutKey) {
       root.querySelectorAll('[data-num]').forEach(n => {
         gsap.fromTo(n, { yPercent: 18 }, { yPercent: -18, ease: 'none', scrollTrigger: { trigger: n, start: 'top bottom', end: 'bottom top', scrub: true } });
       });
-      const els = [...root.querySelectorAll('[data-reveal]')].filter(el => !hero?.contains(el) && !el.dataset.shown);
+      const pending = [...root.querySelectorAll('[data-reveal]')].filter(el => !hero?.contains(el) && !el.dataset.shown);
+      const els = pending.filter(el => {
+        if (el.getBoundingClientRect().top >= window.innerHeight) return true;
+        // A visitor can reach this content before the enhancement finishes loading.
+        el.dataset.shown = '1';
+        return false;
+      });
       gsap.set(els, { opacity: 0, y: 28 });
       ScrollTrigger.batch(els, {
         start: 'top 92%',
@@ -99,9 +89,25 @@ export function useScrollMotion(rootRef, layoutKey) {
         },
       });
     }, root);
-    ScrollTrigger.refresh();
     return () => ctx.revert();
-  }, [rootRef, layoutKey]);
+  }, [rootRef, lang, narrow, mid]);
 }
 
-export { gsap, ScrollTrigger };
+export default function Motion({ rootRef, lang, refreshRef }) {
+  const { narrow, stack, portrait } = useBreakpoints();
+  useSmoothScroll();
+  useScrollMotion(rootRef, lang, narrow, stack && !portrait);
+
+  useEffect(() => {
+    const wash = rootRef.current.querySelector('[data-river-wash]');
+    const entrance = gsap.from(wash, { opacity: 0.6, duration: 0.8, clearProps: 'opacity' });
+    return () => entrance.revert();
+  }, [rootRef]);
+
+  useLayoutEffect(() => {
+    refreshRef.current = () => ScrollTrigger.refresh();
+    return () => { refreshRef.current = null; };
+  }, [refreshRef]);
+
+  return null;
+}

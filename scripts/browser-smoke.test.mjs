@@ -1,0 +1,283 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { chromium } from 'playwright-core';
+
+const url = process.env.NAHRA_PREVIEW_URL ?? 'http://127.0.0.1:4173/';
+const slowMobile = { viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true };
+let browser;
+
+before(async () => {
+  browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH ?? chromium.executablePath(),
+    args: ['--force-effective-connection-type=3G'],
+  });
+});
+after(async () => { await browser?.close(); });
+
+async function withPage(options, exercise) {
+  const page = await browser.newPage(options);
+  try {
+    await exercise(page);
+  } finally {
+    await page.close();
+  }
+}
+
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  test(`river tracks the layout and scroll with ${reducedMotion}`, async () => {
+    await withPage({ ...slowMobile, reducedMotion }, async page => {
+      // Hold font metrics steady to distinguish duplicate work from a genuine font reflow.
+      await page.route('**/*.woff2', route => route.abort());
+      await page.addInitScript(() => {
+        window.riverActivity = { pathWrites: 0, nativeSamples: 0 };
+        const sample = SVGGeometryElement.prototype.getPointAtLength;
+        SVGGeometryElement.prototype.getPointAtLength = function (...args) {
+          if (this.id === 'nahra-river') window.riverActivity.nativeSamples++;
+          return sample.apply(this, args);
+        };
+        const write = Element.prototype.setAttribute;
+        Element.prototype.setAttribute = function (name, value) {
+          if (this.id === 'nahra-river' && name === 'd') window.riverActivity.pathWrites++;
+          write.call(this, name, value);
+        };
+      });
+      await page.goto(url);
+      const path = page.locator('#nahra-river');
+      await page.waitForFunction(() => document.querySelector('#nahra-river')?.hasAttribute('d'));
+      await page.waitForTimeout(850); // Includes the former late rebuild at 600 ms.
+      assert.deepEqual(await page.evaluate(() => window.riverActivity), { pathWrites: 1, nativeSamples: 0 });
+      const original = await path.getAttribute('d');
+      const start = Number(await path.getAttribute('stroke-dashoffset'));
+      if (reducedMotion === 'reduce') assert.equal(start, 0);
+      else assert.ok(start > 0);
+
+      let offset = start;
+      for (const fraction of [0.33, 0.67, 1]) {
+        await page.evaluate(fraction => window.scrollTo(0, document.documentElement.scrollHeight * fraction), fraction);
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const next = Number(await path.getAttribute('stroke-dashoffset'));
+        assert.ok(next <= offset);
+        offset = next;
+      }
+      await page.waitForFunction(() => Number(document.querySelector('#nahra-river').getAttribute('stroke-dashoffset')) === 0);
+      if (reducedMotion === 'no-preference') await page.waitForFunction(() => document.documentElement.classList.contains('lenis'));
+
+      await page.locator('#faq summary').first().click();
+      await waitForRiverChange(page, original);
+      const expanded = await path.getAttribute('d');
+      await page.locator('button[lang=ar]').click();
+      await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+      await waitForRiverChange(page, expanded);
+      const rtl = await path.getAttribute('d');
+      await page.setViewportSize({ width: 844, height: 390 });
+      await waitForRiverChange(page, rtl);
+    });
+  });
+}
+
+function waitForRiverChange(page, previous) {
+  return page.waitForFunction(d => document.querySelector('#nahra-river').getAttribute('d') !== d, previous);
+}
+
+test('hero and controls work before and after a failed motion request', async () => {
+  await withPage(slowMobile, async page => {
+    let requests = 0, unblock;
+    const release = new Promise(resolve => { unblock = resolve; });
+    await page.route(/\/motion-[\w-]+\.js$/, async route => {
+      requests++;
+      await release;
+      await route.abort();
+    });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      await page.locator('#hero-title').waitFor();
+      const hero = await page.locator('#top').evaluate(root => ({
+        text: getComputedStyle(root.querySelector('#hero-title span')).opacity,
+        clip: getComputedStyle(root.querySelector('img')).clipPath,
+        controls: getComputedStyle(root.querySelector('.ctas')).opacity,
+      }));
+      assert.deepEqual(hero, { text: '1', clip: 'none', controls: '1' });
+      await page.waitForLoadState('load');
+      await page.waitForTimeout(240);
+      assert.equal(requests, 0);
+
+      await page.locator('a.skip').focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL('**/#main');
+      await page.waitForFunction(() => document.activeElement.id === 'main');
+      await page.locator('button[lang=ar]').click();
+      await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+      assert.ok(requests > 0);
+      const failed = page.waitForEvent('requestfailed', { predicate: request => /\/motion-[\w-]+\.js$/.test(request.url()) });
+      unblock();
+      await failed;
+      await page.locator('#faq summary').first().click();
+      assert.equal(await page.locator('#faq details').first().getAttribute('open'), '');
+      assert.match(await page.locator('#order a[href*="wa.me"]').first().getAttribute('href'), /^https:\/\/wa\.me\//);
+      assert.equal(await page.locator('#scents article').count(), 4);
+      await page.reload();
+      await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+      assert.deepEqual(errors, []);
+    } finally {
+      unblock();
+    }
+  });
+});
+
+const viewports = [
+  { lang: 'en', width: 412, height: 823, dpr: 1.75, portrait: true },
+  { lang: 'ar', width: 390, height: 844, dpr: 2, portrait: true },
+  { lang: 'en', width: 800, height: 920, dpr: 1.5, portrait: false },
+  { lang: 'ar', width: 1100, height: 1500, dpr: 1, portrait: false },
+];
+
+for (const { lang, width, height, dpr, portrait } of viewports) {
+  test(`responsive images and local typography work at ${width}×${height} in ${lang}`, async () => {
+    await withPage({ viewport: { width, height }, deviceScaleFactor: dpr, reducedMotion: 'reduce' }, async page => {
+      const requests = [];
+      page.on('request', request => requests.push(request.url()));
+      await page.addInitScript(lang => localStorage.setItem('nahra-lang', lang), lang);
+      await page.goto(url);
+      await page.waitForFunction(() => document.querySelector('#top picture img')?.naturalWidth > 0);
+      await page.locator('#scents .card img').first().scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('#scents .card img').naturalWidth > 0);
+
+      const result = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const img = document.querySelector('#scents .card img');
+        return {
+          lang: document.documentElement.lang,
+          dir: document.documentElement.dir,
+          fonts: Array.from(document.fonts).filter(face => face.status === 'loaded').map(face => face.family),
+          image: img.currentSrc,
+          width: img.clientWidth,
+          viewportFitted: document.documentElement.scrollWidth <= window.innerWidth + 1,
+        };
+      });
+      assert.equal(result.lang, lang);
+      assert.equal(result.dir, lang === 'ar' ? 'rtl' : 'ltr');
+      assert.ok(result.fonts.includes(lang === 'ar' ? 'Reem Kufi' : 'Fraunces'));
+      assert.ok(result.viewportFitted);
+      assert.ok(requests.every(request => !/fonts\.(gstatic|googleapis)\.com/.test(request)));
+      const hero = requests.filter(request => /\/hero-collection.*\.(avif|webp|png)$/.test(request));
+      assert.equal(hero.length, 1);
+      assert.equal(hero[0].includes('portrait'), portrait);
+      const candidate = Number(result.image.match(/-(\d+)\.(?:avif|webp)$/)?.[1]);
+      assert.ok(candidate <= result.width * dpr * 1.25);
+    });
+  });
+}
+
+test('deep-section photography waits for an approaching mobile viewport', async () => {
+  await withPage({ ...slowMobile, reducedMotion: 'reduce' }, async page => {
+    const images = [];
+    page.on('request', request => {
+      if (/\/(feature-04|story-nile)-\d+\.(avif|webp)$/.test(request.url())) images.push(request.url());
+    });
+    await page.goto(url);
+    await page.locator('#hero-title').waitFor();
+    await page.waitForTimeout(600);
+    assert.deepEqual(images, []);
+    await page.locator('#story img').first().scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('#story img').naturalWidth > 0);
+    assert.ok(images.some(image => image.includes('story-nile-')));
+  });
+});
+
+for (const lang of ['en', 'ar']) {
+  test(`the ${lang} static page paints without waiting for the React entry`, async () => {
+    await withPage(slowMobile, async page => {
+      await page.addInitScript(lang => localStorage.setItem('nahra-lang', lang), lang);
+      await page.route('**/assets/index-*.js', route => route.abort());
+      await page.goto(url);
+      await page.waitForFunction(() => document.querySelector('#top img')?.naturalWidth > 0);
+      assert.equal(await page.locator('html').getAttribute('lang'), lang);
+      assert.equal(await page.locator('html').getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr');
+      assert.ok(await page.locator('#hero-title').isVisible());
+      assert.match(await page.locator('#top img').evaluate(img => img.currentSrc), /hero-collection-portrait/);
+      assert.equal(await page.locator('#scents article').count(), 4);
+    });
+  });
+}
+
+test('a language choice survives a slow React download without replacing the hero', async () => {
+  await withPage(slowMobile, async page => {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/assets/hydrate-*.js', async route => {
+      await held;
+      await route.continue();
+    });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+      const requested = page.waitForRequest('**/assets/hydrate-*.js');
+      await page.goto(url, { waitUntil: 'commit' });
+      await page.locator('#hero-title').evaluate(hero => { window.initialHero = hero; });
+      await page.locator('button[lang=ar]').click();
+      await requested;
+      release();
+      await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+      assert.ok(await page.locator('#hero-title').evaluate(hero => hero === window.initialHero));
+      assert.deepEqual(errors, []);
+    } finally {
+      release();
+    }
+  });
+});
+
+test('the static language control retains a choice before the bootstrap downloads', async () => {
+  await withPage(slowMobile, async page => {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/assets/index-*.js', async route => {
+      await held;
+      await route.continue();
+    });
+    try {
+      await page.goto(url, { waitUntil: 'commit' });
+      await page.locator('button[lang=ar]').click();
+      release();
+      await page.waitForFunction(() => document.documentElement.dir === 'rtl', undefined, { timeout: 3000 });
+    } finally {
+      release();
+    }
+  });
+});
+
+test('the image size fallback matches grown desktop cards', async () => {
+  await withPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 }, async page => {
+    await page.route('**/assets/index-*.js', route => route.abort());
+    await page.route(request => request.href === url, async route => {
+      const response = await route.fetch();
+      const html = (await response.text()).replaceAll('sizes="auto, ', 'sizes="');
+      await route.fulfill({ response, body: html });
+    });
+    await page.goto(url);
+    const image = page.locator('#scents .card img').first();
+    await image.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('#scents .card img').naturalWidth > 0);
+    const { pixels, source } = await image.evaluate(img => ({ pixels: img.clientWidth * devicePixelRatio, source: img.currentSrc }));
+    assert.ok(Number(source.match(/-(\d+)\.avif$/)?.[1]) >= pixels * 0.9, `${source} is below the rendered ${pixels} px`);
+  });
+});
+
+test('scrolling can activate the page while the hero photo is stalled', async () => {
+  await withPage(slowMobile, async page => {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route(/\/assets\/hero-collection.*\.(avif|webp|png)$/, async route => {
+      await held;
+      await route.continue();
+    });
+    try {
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      await page.locator('#story').evaluate(story => story.scrollIntoView());
+      await page.waitForFunction(() => document.querySelector('#story img')?.naturalWidth > 0, undefined, { timeout: 3000 });
+    } finally {
+      release();
+    }
+  });
+});

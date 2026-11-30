@@ -1,4 +1,4 @@
-export default function Footer({ t, narrow, waMain }) {
+export default function Footer({ t, waMain }) {
   return (
     <>
       <footer data-river="footer" style={{ padding: '12vh 6vw 6vh', borderTop: '1px solid var(--line)', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 40 }}>
@@ -8,14 +8,12 @@ export default function Footer({ t, narrow, waMain }) {
           <span>© 2026 NAHRA · نهرة</span>
         </div>
       </footer>
-      {narrow && (
-        <>
-          <div style={{ height: 84 }} />
-          <div style={{ position: 'fixed', insetInline: 0, bottom: 0, zIndex: 30, padding: '12px 16px calc(12px + env(safe-area-inset-bottom))', background: 'var(--paper)', borderTop: '1px solid var(--line)' }}>
-            <a className="btn btn--solid" href={waMain} target="_blank" rel="noopener" style={{ display: 'flex', justifyContent: 'center', fontSize: 'calc(15px * var(--fs))' }}>{t.order.wa}</a>
-          </div>
-        </>
-      )}
+      <div className="footer__mobile">
+        <div style={{ height: 84 }} />
+        <div style={{ position: 'fixed', insetInline: 0, bottom: 0, zIndex: 30, padding: '12px 16px calc(12px + env(safe-area-inset-bottom))', background: 'var(--paper)', borderTop: '1px solid var(--line)' }}>
+          <a className="btn btn--solid" href={waMain} target="_blank" rel="noopener" style={{ display: 'flex', justifyContent: 'center', fontSize: 'calc(15px * var(--fs))' }}>{t.order.wa}</a>
+        </div>
+      </div>
     </>
   );
 }

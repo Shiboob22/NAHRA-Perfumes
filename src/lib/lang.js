@@ -1,29 +1,19 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { prefersReduced } from './motion.js';
+import { prefersReduced } from './motion-preference.js';
 
 const KEY = 'nahra-lang';
 
-export function applyLang(l) {
-  const ar = l === 'ar', d = document.documentElement, set = (k, v) => d.style.setProperty(k, v);
-  d.lang = l; d.dir = ar ? 'rtl' : 'ltr';
-  set('--fd', ar ? "'Reem Kufi', sans-serif" : "'Fraunces', Georgia, serif");
-  set('--fb', ar ? "'Reem Kufi', sans-serif" : "'Inter', system-ui, sans-serif");
-  set('--fs', ar ? '1.1' : '1');
-  set('--ls', ar ? '0' : '0.14em');
-  set('--lh', ar ? '1.8' : '1.6');
-  set('--dt', ar ? '0' : '-0.025em');
-  set('--dlh', ar ? '1.4' : '0.98');
-  set('--dw', ar ? '400' : '300');
-}
+const useDocumentLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /** Returns [lang, setLang, fadeRef]. setLang fades the page out, swaps, fades back in. */
-export function useLang(defaultLang = 'en') {
-  const [lang, setState] = useState(() => {
-    try { const l = localStorage.getItem(KEY); if (l === 'en' || l === 'ar') return l; } catch {}
-    return defaultLang;
-  });
+export function useLang(initialLang, requestedLang) {
+  const [lang, setState] = useState(initialLang);
   const fadeRef = useRef(null);
-  useLayoutEffect(() => applyLang(lang), [lang]);
+  const pending = useRef(requestedLang);
+  useDocumentLayoutEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  }, [lang]);
   useEffect(() => { if (fadeRef.current) fadeRef.current.style.opacity = '1'; }, [lang]);
   const setLang = useCallback(l => {
     if (l === lang) return;
@@ -33,5 +23,10 @@ export function useLang(defaultLang = 'en') {
     f.style.opacity = '0';
     setTimeout(() => setState(l), 200);
   }, [lang]);
+  useEffect(() => {
+    const choice = pending.current;
+    pending.current = null;
+    if (choice) setLang(choice);
+  }, [setLang]);
   return [lang, setLang, fadeRef];
 }

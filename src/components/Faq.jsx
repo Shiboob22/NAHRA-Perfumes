@@ -9,7 +9,7 @@ export default function Faq({ t, arrow }) {
       </div>
       <div data-reveal style={{ flex: '2 1 520px', minWidth: 0, borderBottom: '1px solid var(--line)' }}>
         {t.faq.items.map((f, i) => (
-          <details key={i} style={{ borderTop: '1px solid var(--line)' }}>
+          <details key={i} suppressHydrationWarning style={{ borderTop: '1px solid var(--line)' }}>
             <summary style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, minHeight: 80, paddingBlock: 18, cursor: 'pointer', fontFamily: 'var(--fd)', fontWeight: 400, fontSize: 'calc(clamp(1.25rem, 2vw, 1.6rem) * var(--fs))', lineHeight: 1.3 }}>
               <span>{f.q}</span>
               <span aria-hidden="true" style={{ position: 'relative', flex: '0 0 16px', width: 16, height: 16 }}>

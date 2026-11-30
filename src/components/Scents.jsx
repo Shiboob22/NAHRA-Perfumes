@@ -1,6 +1,12 @@
 import { SCENTS, WA } from '../content.js';
 import Picture from './Picture.jsx';
 
+// Fallback for browsers without auto-sizes. Wide cards divide the available
+// row width using their flex-grow values, one per scent and 1.22 for the house.
+const extraWidth = 'max(0px, 88vw - 1050px - 3 * clamp(16px, 2vw, 32px))';
+const scentSizes = `auto, (min-width: 1200px) calc(250px + ${extraWidth} / 4.22), min(74vw, 250px)`;
+const houseSizes = `auto, (min-width: 1200px) calc(300px + ${extraWidth} * 1.22 / 4.22), min(78vw, 300px)`;
+
 export default function Scents({ t, ar, arrow }) {
   return (
     <section id="scents" data-river="scents" aria-labelledby="scents-title" style={{ padding: '18vh 6vw 10vh', scrollMarginTop: 72 }}>
@@ -19,7 +25,7 @@ export default function Scents({ t, ar, arrow }) {
           return (
             <article key={sc.num} data-river="card" data-reveal className="card" style={{ flex: sc.house ? '1.22 0 min(78vw, 300px)' : '1 0 min(74vw, 250px)' }}>
               <div className="card__media">
-                <Picture name={`scent-${sc.num}`} sizes="(max-width: 820px) 78vw, 26vw" alt={alt} loading="lazy" />
+                <Picture name={`scent-${sc.num}`} sizes={sc.house ? houseSizes : scentSizes} alt={alt} loading="lazy" />
                 <svg className="card__arch" aria-hidden="true" viewBox="0 0 300 400" preserveAspectRatio="none">
                   <path d="M0.75 400 L0.75 150 A149.25 149.25 0 0 1 299.25 150 L299.25 400 Z" fill="none" stroke="#9A6B2F" strokeWidth="1" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray="1 1" />
                 </svg>
