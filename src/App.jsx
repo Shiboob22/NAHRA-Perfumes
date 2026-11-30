@@ -1,0 +1,50 @@
+import { useRef } from 'react';
+import { S, WA } from './content.js';
+import { useLang } from './lib/lang.js';
+import { useBreakpoints } from './lib/useBreakpoints.js';
+import { useSmoothScroll, useHeroIntro, useScrollMotion } from './lib/motion.js';
+import River from './components/River.jsx';
+import Header from './components/Header.jsx';
+import Hero from './components/Hero.jsx';
+import Scents from './components/Scents.jsx';
+import House from './components/House.jsx';
+import Story from './components/Story.jsx';
+import Craft from './components/Craft.jsx';
+import Faq from './components/Faq.jsx';
+import Order from './components/Order.jsx';
+import Footer from './components/Footer.jsx';
+
+export default function App() {
+  const rootRef = useRef(null);
+  const [lang, setLang, fadeRef] = useLang('en');
+  const { narrow, stack, portrait } = useBreakpoints();
+  const heroMode = !stack ? 'wide' : portrait ? 'stack' : 'mid';
+  const layoutKey = `${lang}|${narrow}|${heroMode}`;
+
+  useSmoothScroll();
+  useHeroIntro(rootRef);
+  useScrollMotion(rootRef, layoutKey);
+
+  const t = S[lang], ar = lang === 'ar';
+  const ctx = { t, lang, ar, narrow, dir: ar ? 'rtl' : 'ltr', arrow: ar ? '←' : '→', waMain: WA + encodeURIComponent(t.order.msg) };
+
+  return (
+    <div ref={rootRef} className="root" dir={ctx.dir} lang={lang}>
+      <River rootRef={rootRef} lang={lang} layoutKey={layoutKey} />
+      <div ref={fadeRef} style={{ transition: 'opacity 200ms ease' }}>
+        <a href="#main" className="skip">{t.skip}</a>
+        <Header {...ctx} setLang={setLang} />
+        <main id="main">
+          <Hero {...ctx} mode={heroMode} />
+          <Scents {...ctx} />
+          <House {...ctx} />
+          <Story {...ctx} />
+          <Craft {...ctx} />
+          <Faq {...ctx} />
+          <Order {...ctx} />
+        </main>
+        <Footer {...ctx} />
+      </div>
+    </div>
+  );
+}
