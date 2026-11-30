@@ -9,7 +9,7 @@ const WIDTHS = {
   'feature-04': [480, 768, 1024, 1280, 1536],
   'gallery-04-macro': [480, 768, 1024, 1280, 1536],
   'story-nile': [480, 768, 1024, 1280, 1536],
-  'craft-batch-label': [480, 768, 1024, 1280, 1536],
+  'craft-batch-label': [480, 768, 1024, 1122],
 };
 
 export const srcSet = (name, ext) => WIDTHS[name].map(w => `/assets/${name}-${w}.${ext} ${w}w`).join(', ');

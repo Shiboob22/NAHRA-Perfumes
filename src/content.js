@@ -21,11 +21,11 @@ const S = {
     house: { kicker: 'The house original', line: 'The one we named the house after. Amber, slow smoke, warm stone at dusk.', alt: 'No. 04 NAHRA bottle, amber liquid, on dark stone in low evening light', macro: 'No. 04 NAHRA · Macro detail', macroAlt: 'Close-up of the black sphere cap, amber glass shoulder and paper label of No. 04 NAHRA' },
     craft: {
       kicker: 'The craft', title: 'Blended in Cairo. Batch by batch.', sub: 'How we blend stays in the house.',
-      photo: 'Fingers holding the round NAHRA base sticker, batch number B-047 handwritten in ink',
+      photo: 'A hand writing batch number B-047 in ink on the arched No. 04 NAHRA label, the bottle behind',
       cols: [
         { h: 'Our own way of blending', p: 'Worked out in Cairo, and kept between us.' },
         { h: 'Eau de parfum strength', p: 'Made to stay with you from morning into the night.' },
-        { h: 'Every bottle numbered', p: 'Each bottle carries a batch sticker, numbered by hand.' }
+        { h: 'Every bottle numbered', p: 'Each label carries its batch number, written by hand.' }
       ]
     },
     faq: {
@@ -57,11 +57,11 @@ const S = {
     house: { kicker: 'عطر الدار الأصلي', line: 'العطر الذي سمّينا الدار باسمه. عنبر، ودخان هادئ، وحجر دافئ عند الغروب.', alt: 'زجاجة نهرة رقم ٠٤ بسائلها العنبري على حجر داكن في ضوء المساء الخافت', macro: 'نهرة رقم ٠٤ · تفصيل عن قرب', macroAlt: 'لقطة قريبة للغطاء الكروي الأسود وكتف الزجاجة العنبري والملصق الورقي لعطر نهرة رقم ٠٤' },
     craft: {
       kicker: 'الصنعة', title: 'تُمزج في القاهرة. دفعة بعد دفعة.', sub: 'أما طريقة المزج فتبقى في الدار.',
-      photo: 'أصابع تمسك ملصق قاعدة نهرة الدائري، ورقم الدفعة B-047 مكتوب بخط اليد',
+      photo: 'يد تكتب رقم الدفعة B-047 بالحبر على ملصق نهرة رقم ٠٤ المقوّس، والزجاجة خلفه',
       cols: [
         { h: 'طريقتنا الخاصة في المزج', p: 'طوّرناها في القاهرة، وتبقى بيننا.' },
         { h: 'تركيز أو دو بارفان', p: 'ليبقى معك من الصباح حتى الليل.' },
-        { h: 'كل زجاجة مرقّمة', p: 'كل زجاجة تحمل ملصق دفعة، مرقّماً باليد.' }
+        { h: 'كل زجاجة مرقّمة', p: 'كل ملصق يحمل رقم دفعته، مكتوباً باليد.' }
       ]
     },
     faq: {
@@ -79,13 +79,13 @@ const S = {
 };
 const SCENTS = [
   { num: '01', name: 'ABNOUS', ar: 'أبنوس', tint: '#8B6650', img: 'assets/label-01.png', photo: 'assets/scent-01.png',
-    en: { line: 'Our dark one.', notes: 'Oud · saffron · incense' }, arT: { line: 'عطرنا الداكن.', notes: 'عود · زعفران · بخور' } },
+    en: { line: 'Our dark one.', notes: 'Ebony · oud, saffron, incense' }, arT: { line: 'عطرنا الداكن.', notes: 'أبنوس · عود، زعفران، بخور' } },
   { num: '02', name: 'ASAL', ar: 'عسل', tint: '#CF9E5C', img: 'assets/label-02.png', photo: 'assets/scent-02.png',
     en: { line: 'Our warm one.', notes: 'Honey · tobacco, amber, vanilla' }, arT: { line: 'عطرنا الدافئ.', notes: 'عسل · تبغ، عنبر، فانيليا' } },
   { num: '03', name: 'ZAHR', ar: 'زهر', tint: '#E8DCB2', img: 'assets/label-03.png', photo: 'assets/scent-03.png',
     en: { line: 'Our light one.', notes: 'Orange blossom · neroli, woods' }, arT: { line: 'عطرنا الخفيف.', notes: 'زهر البرتقال · نيرولي، أخشاب' } },
   { num: '04', name: 'NAHRA', ar: 'نهرة', tint: '#B07E58', img: 'assets/label-04.png', photo: 'assets/scent-04.png', house: true,
-    en: { line: 'The one that carries our name.', notes: 'Amber · smoke · river air' }, arT: { line: 'العطر الذي يحمل اسمنا.', notes: 'عنبر · دخان · نسيم النهر' } }
+    en: { line: 'The one that carries our name.', notes: 'Amber, smoke' }, arT: { line: 'العطر الذي يحمل اسمنا.', notes: 'عنبر، دخان' } }
 ];
 const ROMAN = ['I', 'II', 'III'];
 const OFFS = ['0%', '30%', '12%'];
