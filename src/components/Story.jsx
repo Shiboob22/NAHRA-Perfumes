@@ -15,12 +15,12 @@ export default function Story({ t, narrow }) {
             <div data-num aria-hidden="true" style={{ fontFamily: "'Fraunces', serif", fontWeight: 300, fontSize: 'clamp(5rem, 12vw, 11rem)', lineHeight: 0.85, color: 'var(--stone)', fontVariationSettings: "'opsz' 144", letterSpacing: '-0.02em' }}>
               <span data-reveal style={{ display: 'block' }}>{ROMAN[i]}</span>
             </div>
-            <h3 data-river="title" data-reveal style={{ display: 'inline-block', margin: 'clamp(16px, 3vh, 32px) 0 0', paddingBottom: 18, fontFamily: 'var(--fd)', fontWeight: 400, fontSize: 'calc(clamp(2rem, 4.4vw, 3.75rem) * var(--fs))', lineHeight: 1.1, letterSpacing: 'var(--dt)', fontVariationSettings: "'opsz' 144" }}>{b.title}</h3>
+            <h3 key={b.title} data-river="title" data-split="lines" style={{ display: 'inline-block', margin: 'clamp(16px, 3vh, 32px) 0 0', paddingBottom: 18, fontFamily: 'var(--fd)', fontWeight: 400, fontSize: 'calc(clamp(2rem, 4.4vw, 3.75rem) * var(--fs))', lineHeight: 1.1, letterSpacing: 'var(--dt)', fontVariationSettings: "'opsz' 144" }}>{b.title}</h3>
             <p data-reveal style={{ margin: '24px 0 0', maxWidth: '34ch', fontSize: 'calc(18px * var(--fs))', lineHeight: 'var(--lh)', textWrap: 'pretty' }}>{b.body}</p>
           </div>
         </article>
       ))}
-      <blockquote data-river="quote" data-reveal className="display" style={{ margin: '6vh 0 8vh', paddingInlineStart: 'clamp(0px, 8vw, 160px)', maxWidth: '20ch', fontSize: 'calc(clamp(2.25rem, 5.6vw, 5.5rem) * var(--fs))', lineHeight: 1.08, textWrap: 'balance' }}>{t.story.quote}</blockquote>
+      <blockquote key={t.story.quote} data-river="quote" data-split="words" data-scrub className="display" style={{ margin: '6vh 0 8vh', paddingInlineStart: 'clamp(0px, 8vw, 160px)', maxWidth: '20ch', fontSize: 'calc(clamp(2.25rem, 5.6vw, 5.5rem) * var(--fs))', lineHeight: 1.08, textWrap: 'balance' }}>{t.story.quote}</blockquote>
     </section>
   );
 }

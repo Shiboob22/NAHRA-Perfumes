@@ -1,8 +1,8 @@
 import Picture from './Picture.jsx';
 const Title = ({ t, size }) => (
   <h1 id="hero-title" className="display" style={{ fontSize: `calc(${size} * var(--fs))` }}>
-    <span data-reveal style={{ display: 'block' }}>{t.hero.l1}</span>
-    <span data-reveal style={{ display: 'block', paddingInlineStart: '0.9em' }}>{t.hero.l2}</span>
+    <span key={t.hero.l1} data-split="chars" style={{ display: 'block' }}>{t.hero.l1}</span>
+    <span key={t.hero.l2} data-split="chars" style={{ display: 'block', paddingInlineStart: '0.9em' }}>{t.hero.l2}</span>
   </h1>
 );
 

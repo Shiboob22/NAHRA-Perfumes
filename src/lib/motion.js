@@ -2,8 +2,10 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import { splitMode } from './split.js';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 export const prefersReduced = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -89,24 +91,51 @@ export function useSmoothScroll() {
   }, []);
 }
 
-/** One-time hero entrance: waits for the intro, image wipes in, then headline / sub / CTAs rise. */
-export function useHeroIntro(rootRef) {
+/** Split one [data-split] element; autoSplit re-runs `animate` after fonts load / resize. Arabic never splits to chars. */
+function splitEl(el, lang, animate) {
+  const kind = splitMode(lang, el.dataset.split);
+  return SplitText.create(el, {
+    type: kind === 'chars' ? 'words,chars' : kind,
+    mask: 'lines', linesClass: 'sp-line', wordsClass: 'sp-word', charsClass: 'sp-char',
+    aria: 'auto', autoSplit: true,
+    onSplit: self => animate(self, kind),
+  });
+}
+
+let heroImgPlayed = false; // the image wipe runs once per page load, not on language switch
+
+/** Hero entrance: waits for the intro; image wipes in (once), headline rises out of its mask, then sub / CTAs. */
+export function useHeroIntro(rootRef, lang) {
   useLayoutEffect(() => {
     if (prefersReduced()) return;
     const hero = rootRef.current?.querySelector('#top');
     if (!hero) return;
     let ctx, dead = false;
-    introDone.then(() => {
+    Promise.all([introDone, document.fonts.ready]).then(() => {
       if (dead) return;
+      const first = !heroImgPlayed;
+      heroImgPlayed = true;
       ctx = gsap.context(() => {
         const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
         const img = hero.querySelector('[data-intro]');
-        if (img) tl.from(img, { clipPath: 'inset(0% 0% 0% 100%)', opacity: 0.4, duration: 1.6, ease: 'power4.inOut', clearProps: 'clipPath,opacity' }, 0);
-        tl.from(hero.querySelectorAll('[data-reveal]'), { opacity: 0, y: 36, duration: 1.2, stagger: 0.11 }, 0.35);
+        if (first && img) tl.from(img, { clipPath: 'inset(0% 0% 0% 100%)', opacity: 0.4, duration: 1.6, ease: 'power4.inOut', clearProps: 'clipPath,opacity' }, 0);
+        if (first) tl.from(hero.querySelectorAll('[data-reveal]'), { opacity: 0, y: 36, duration: 1.2, stagger: 0.11 }, 0.35);
+        const lines = [...hero.querySelectorAll('[data-split]')];
+        lines.forEach((el, i) => splitEl(el, lang, (s, kind) => {
+          if (i === lines.length - 1) {
+            const river = s.words[s.words.length - 1];
+            river?.classList.add('u-river');
+            gsap.delayedCall(0.35 + 0.4, () => river?.classList.add('is-drawn'));
+          }
+          return gsap.from(kind === 'chars' ? s.chars : s.words, {
+            yPercent: 110, duration: 1.1, ease: 'expo.out', delay: 0.35 + i * 0.1,
+            stagger: kind === 'chars' ? 0.035 : 0.08,
+          });
+        }));
       }, hero);
     });
     return () => { dead = true; ctx?.revert(); };
-  }, [rootRef]);
+  }, [rootRef, lang]);
 }
 
 /**
@@ -114,7 +143,7 @@ export function useHeroIntro(rootRef) {
  * swapped-in elements get triggers. Revealed elements are flagged data-shown and
  * stay visible across rebuilds.
  */
-export function useScrollMotion(rootRef, layoutKey) {
+export function useScrollMotion(rootRef, layoutKey, lang) {
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root || prefersReduced()) return;
@@ -148,8 +177,29 @@ export function useScrollMotion(rootRef, layoutKey) {
       });
     }, root);
     ScrollTrigger.refresh();
-    return () => ctx.revert();
-  }, [rootRef, layoutKey]);
+    let dead = false;
+    document.fonts.ready.then(() => {
+      if (dead) return;
+      ctx.add(() => {
+        root.querySelectorAll('[data-split]').forEach(el => {
+          if (hero?.contains(el)) return;
+          if (el.hasAttribute('data-scrub')) {
+            splitEl(el, lang, s => gsap.fromTo(s.words, { opacity: 0.15 }, {
+              opacity: 1, stagger: 0.1, ease: 'none',
+              scrollTrigger: { trigger: el, start: 'top 80%', end: 'top 20%', scrub: true },
+            }));
+          } else {
+            splitEl(el, lang, s => gsap.from(s.lines, {
+              yPercent: 110, duration: 1.1, stagger: 0.1, ease: 'expo.out',
+              scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+            }));
+          }
+        });
+      });
+      ScrollTrigger.refresh();
+    });
+    return () => { dead = true; ctx.revert(); };
+  }, [rootRef, layoutKey, lang]);
 }
 
 export { gsap, ScrollTrigger };

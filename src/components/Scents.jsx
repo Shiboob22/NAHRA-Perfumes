@@ -7,7 +7,7 @@ export default function Scents({ t, ar, arrow }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '24px 6vw', marginBottom: 'clamp(40px, 8vh, 88px)' }}>
         <div>
           <div data-reveal className="kicker" style={{ marginBottom: 24 }}><span style={{ color: 'var(--stone)' }}>{t.four.kicker}</span></div>
-          <h2 id="scents-title" data-reveal className="display" style={{ fontSize: 'calc(clamp(2.75rem, 6.5vw, 6rem) * var(--fs))' }}>{t.four.title}</h2>
+          <h2 key={t.four.title} id="scents-title" data-split="lines" className="display" style={{ fontSize: 'calc(clamp(2.75rem, 6.5vw, 6rem) * var(--fs))' }}>{t.four.title}</h2>
         </div>
         <p data-reveal style={{ margin: 0, maxWidth: '36ch', fontSize: 'calc(17px * var(--fs))', lineHeight: 'var(--lh)', color: 'var(--stone)', textWrap: 'pretty' }}>{t.four.intro}</p>
       </div>

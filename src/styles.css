@@ -83,3 +83,13 @@ details[open] .faq__bar { transform: scaleY(0); }
 .intro__en { direction: ltr; display: flex; overflow: hidden; padding: 0 0.1em; font-family: 'Fraunces', Georgia, serif; font-weight: 300; font-size: clamp(2.6rem, 9vw, 6rem); letter-spacing: 0.22em; line-height: 1.2; }
 .intro__en > span { display: inline-block; }
 .intro__ar { font-family: 'Reem Kufi', sans-serif; font-weight: 500; font-size: clamp(1.2rem, 3vw, 2rem); color: var(--brass); }
+
+/* kinetic type: lines rise out of a mask; padding trick keeps descenders / Arabic marks inside it */
+.sp-line { overflow: clip; padding-block: 0.08em; margin-block: -0.08em; }
+.u-river { position: relative; }
+.u-river::after {
+  content: ''; position: absolute; inset-inline: 0; bottom: 0.05em; height: 1px; background: var(--brass);
+  transform: scaleX(0); transform-origin: left; transition: transform 900ms var(--ease);
+}
+[dir='rtl'] .u-river::after { transform-origin: right; }
+.u-river.is-drawn::after { transform: scaleX(1); }

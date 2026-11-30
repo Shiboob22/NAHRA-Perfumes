@@ -5,7 +5,7 @@ export default function Faq({ t, arrow }) {
     <section id="faq" data-river="faq" aria-labelledby="faq-title" style={{ padding: '16vh 6vw', display: 'flex', flexWrap: 'wrap', gap: '6vh 6vw', scrollMarginTop: 72 }}>
       <div style={{ flex: '1 1 280px' }}>
         <div data-reveal className="kicker" style={{ marginBottom: 24 }}><span style={{ color: 'var(--stone)' }}>{t.faq.kicker}</span></div>
-        <h2 id="faq-title" data-reveal className="display" style={{ fontSize: 'calc(clamp(2.5rem, 5vw, 4.5rem) * var(--fs))' }}>{t.faq.title}</h2>
+        <h2 key={t.faq.title} id="faq-title" data-split="lines" className="display" style={{ fontSize: 'calc(clamp(2.5rem, 5vw, 4.5rem) * var(--fs))' }}>{t.faq.title}</h2>
       </div>
       <div data-reveal style={{ flex: '2 1 520px', minWidth: 0, borderBottom: '1px solid var(--line)' }}>
         {t.faq.items.map((f, i) => (

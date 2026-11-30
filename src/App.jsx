@@ -30,8 +30,8 @@ export default function App() {
   const layoutKey = `${lang}|${narrow}|${heroMode}`;
 
   useSmoothScroll();
-  useHeroIntro(rootRef);
-  useScrollMotion(rootRef, layoutKey);
+  useHeroIntro(rootRef, lang);
+  useScrollMotion(rootRef, layoutKey, lang);
 
   const t = S[lang], ar = lang === 'ar';
   const ctx = { t, lang, ar, narrow, dir: ar ? 'rtl' : 'ltr', arrow: ar ? '←' : '→', waMain: WA + encodeURIComponent(t.order.msg) };
