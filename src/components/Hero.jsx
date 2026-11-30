@@ -22,8 +22,8 @@ export default function Hero({ t, dir, waMain, mode }) {
           <Picture name="hero-collection" sizes="100vw" data-par="0.08" data-intro className="parallax" alt={t.hero.alt} fetchpriority="high" style={{ objectPosition: '100% 60%' }} />
           <div data-river="hero" aria-hidden="true" style={{ position: 'absolute', left: '46%', width: '49%', top: '36%', height: '46%' }} />
           {/* stays physically left in RTL so it never covers the bottles */}
-          <div dir={dir} style={{ position: 'absolute', left: '6vw', top: 0, bottom: 0, width: 'min(40%, 620px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', paddingBlock: 'clamp(24px, 6vh, 64px)' }}>
-            <Title t={t} size="clamp(3rem, 6.2vw, 7.5rem)" />
+          <div dir={dir} style={{ position: 'absolute', left: '6vw', top: 0, bottom: 0, width: 'min(36vw, 620px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', paddingBlock: 'clamp(24px, 6vh, 64px)' }}>
+            <Title t={t} size="clamp(3rem, 5.6vw, 7.5rem)" />
             <p data-reveal style={{ margin: 'clamp(16px, 3.5vh, 36px) 0 0', maxWidth: '34ch', fontSize: 'calc(18px * var(--fs))', lineHeight: 'var(--lh)', textWrap: 'pretty' }}>{t.hero.sub}</p>
             <Ctas t={t} waMain={waMain} style={{ marginTop: 'clamp(16px, 3.5vh, 36px)' }} />
           </div>

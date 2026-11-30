@@ -19,7 +19,7 @@ export default function House({ t, ar, dir, arrow, narrow }) {
       {!narrow ? (
         <div style={{ position: 'relative', width: '100%', height: 'min(66.67vw, 92svh)', minHeight: 520, overflow: 'hidden' }}>
           <Picture name="feature-04" sizes="100vw" data-par="0.1" className="parallax" alt={t.house.alt} loading="lazy" style={{ objectPosition: '70% 50%' }} />
-          <div dir={dir} style={{ position: 'absolute', left: '6vw', top: 0, bottom: 0, width: 'min(36%, 520px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 'clamp(14px, 2.6vh, 24px)' }}>
+          <div dir={dir} style={{ position: 'absolute', left: '6vw', top: 0, bottom: 0, width: 'min(32vw, 520px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 'clamp(14px, 2.6vh, 24px)' }}>
             {kicker}
             <h2 id="house-title" data-reveal style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span style={{ fontFamily: "'Fraunces', serif", fontWeight: 400, fontSize: 'clamp(3rem, 4.6vw, 4.5rem)', lineHeight: 0.9, color: 'var(--terra-light)', fontVariationSettings: "'opsz' 144" }}>04</span>
