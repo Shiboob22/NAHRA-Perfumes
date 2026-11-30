@@ -8,6 +8,44 @@ gsap.registerPlugin(ScrollTrigger);
 export const prefersReduced = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+let lenisInstance = null;
+export const getLenis = () => lenisInstance;
+
+// Resolves when the hero may start entering (intro halves begin to split, or no intro plays).
+let resolveIntro;
+export const introDone = new Promise(r => { resolveIntro = r; });
+export const skipIntro = () => resolveIntro();
+
+/** Brass river line draws, NAHRA forms, the screen splits. Resolves introDone when the split starts. */
+export function useIntro(overlayRef, onEnd) {
+  useLayoutEffect(() => {
+    const el = overlayRef.current;
+    if (!el) return;
+    const q = s => el.querySelectorAll(s);
+    const tl = gsap.timeline({
+      onComplete: () => { resolveIntro(); getLenis()?.start(); onEnd(); },
+    });
+    // Lenis is created after this effect runs, so stop it on the first tick instead of now.
+    tl.call(() => getLenis()?.stop(), null, 0)
+      .fromTo(q('[data-intro-line]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
+      .from(q('[data-intro-en] > span'), { yPercent: 100, duration: 0.5, stagger: 0.04, ease: 'expo.out' }, 0.45)
+      .from(q('[data-intro-ar]'), { opacity: 0, duration: 0.4 }, 0.7)
+      .call(resolveIntro, null, 1.05)
+      .to(q('[data-intro-content]'), { opacity: 0, duration: 0.25 }, 1.05)
+      .to(q('[data-intro-half="l"]'), { xPercent: -100, duration: 0.55, ease: 'power4.inOut' }, 1.05)
+      .to(q('[data-intro-half="r"]'), { xPercent: 100, duration: 0.55, ease: 'power4.inOut' }, 1.05);
+    const skip = () => tl.progress(1);
+    const evts = ['pointerdown', 'keydown', 'wheel'];
+    evts.forEach(e => window.addEventListener(e, skip, { passive: true }));
+    return () => {
+      evts.forEach(e => window.removeEventListener(e, skip));
+      tl.kill();
+      getLenis()?.start();
+    };
+  }, [overlayRef, onEnd]);
+  return introDone;
+}
+
 /** Lenis smooth scroll, driven by the GSAP ticker so ScrollTrigger stays in sync. */
 export function useSmoothScroll() {
   useEffect(() => {
@@ -19,6 +57,7 @@ export function useSmoothScroll() {
       wheelMultiplier: 0.9,
       touchMultiplier: 1.2,
     });
+    lenisInstance = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     const tick = time => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -41,23 +80,28 @@ export function useSmoothScroll() {
       document.removeEventListener('click', onAnchor);
       gsap.ticker.remove(tick);
       lenis.destroy();
+      lenisInstance = null;
     };
   }, []);
 }
 
-/** One-time hero entrance: image wipes in, then headline / sub / CTAs rise out of a blur. */
+/** One-time hero entrance: waits for the intro, image wipes in, then headline / sub / CTAs rise. */
 export function useHeroIntro(rootRef) {
   useLayoutEffect(() => {
     if (prefersReduced()) return;
     const hero = rootRef.current?.querySelector('#top');
     if (!hero) return;
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-      const img = hero.querySelector('[data-intro]');
-      if (img) tl.from(img, { clipPath: 'inset(0% 0% 0% 100%)', opacity: 0.4, duration: 1.6, ease: 'power4.inOut', clearProps: 'clipPath,opacity' }, 0);
-      tl.from(hero.querySelectorAll('[data-reveal]'), { opacity: 0, y: 36, filter: 'blur(8px)', duration: 1.2, stagger: 0.11, clearProps: 'filter' }, 0.35);
-    }, hero);
-    return () => ctx.revert();
+    let ctx, dead = false;
+    introDone.then(() => {
+      if (dead) return;
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+        const img = hero.querySelector('[data-intro]');
+        if (img) tl.from(img, { clipPath: 'inset(0% 0% 0% 100%)', opacity: 0.4, duration: 1.6, ease: 'power4.inOut', clearProps: 'clipPath,opacity' }, 0);
+        tl.from(hero.querySelectorAll('[data-reveal]'), { opacity: 0, y: 36, duration: 1.2, stagger: 0.11 }, 0.35);
+      }, hero);
+    });
+    return () => { dead = true; ctx?.revert(); };
   }, [rootRef]);
 }
 
