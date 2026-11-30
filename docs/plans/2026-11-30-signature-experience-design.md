@@ -96,3 +96,13 @@ Uses SplitText (free since GSAP 3.13). Bump `gsap`; no new package.
 - Three commits, each shippable on its own: intro → type → stage.
 - The riskiest piece (stage, which changes River) goes last.
 - Check each Vercel preview on a real phone before merging to `main`.
+
+## Baseline (before)
+
+Measured on `npm run build` + `vite preview` (localhost:4173), mobile emulation 390x844, 4x CPU, Fast 4G.
+
+- JS bundle: `dist/assets/index-*.js` 320.08 kB raw, **109.84 kB gzip**.
+- LCP: **2528 ms** (TTFB 169, load delay 44, load duration 303, render delay 2011).
+- CLS: **0.00**.
+- Lighthouse mobile categories: Accessibility 100, Best Practices 100, SEO 92 (robots.txt invalid in preview server), Agentic Browsing 67 (no llms.txt).
+- Lighthouse performance score: not captured. The chrome-devtools `lighthouse_audit` tool excludes the Performance category, so LCP and CLS come from a performance trace instead.
