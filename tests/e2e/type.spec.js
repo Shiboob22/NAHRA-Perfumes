@@ -26,7 +26,8 @@ test('language switch re-splits', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('#hero-title .sp-char').first()).toBeAttached()
   await page.getByRole('button', { name: 'عربي' }).click()
-  await page.waitForTimeout(400)
+  await expect(page.locator('#hero-title .sp-word').first()).toBeAttached()
+  await expect.poll(() => page.locator('#hero-title .sp-word').count()).toBeGreaterThanOrEqual(4)
   await expect(page.locator('#hero-title .sp-char')).toHaveCount(0)
   await expect(page.locator('#hero-title')).toContainText('النهر')
 })
@@ -65,4 +66,17 @@ test.describe('reduced motion', () => {
     await page.waitForTimeout(500)
     await expect(page.locator('.sp-line, .sp-word, .sp-char')).toHaveCount(0)
   })
+})
+
+test('hero and titles are masked and never left hidden', async ({ page }) => {
+  await page.goto('/')
+  for (const sel of ['#hero-title', '#scents-title', '#craft-title', '#faq-title', 'blockquote']) {
+    const el = page.locator(sel)
+    await expect(el.locator('.sp-line').first()).toBeAttached()
+  }
+  await expect(page.locator('[data-split]:not(.is-split)')).toHaveCount(0)
+  const clips = await page.evaluate(() => [...document.querySelectorAll('#hero-title .sp-line-mask')].map(e => getComputedStyle(e).overflowX))
+  expect(clips.length).toBeGreaterThan(0)
+  expect(clips.every(c => c === 'clip')).toBe(true)
+  await expect(page.locator('#hero-title span').first()).toHaveCSS('visibility', 'visible')
 })

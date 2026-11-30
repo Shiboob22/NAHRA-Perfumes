@@ -85,7 +85,7 @@ details[open] .faq__bar { transform: scaleY(0); }
 .intro__ar { font-family: 'Reem Kufi', sans-serif; font-weight: 500; font-size: clamp(1.2rem, 3vw, 2rem); color: var(--brass); }
 
 /* kinetic type: lines rise out of a mask; padding trick keeps descenders / Arabic marks inside it */
-.sp-line { overflow: clip; padding-block: 0.08em; margin-block: -0.08em; }
+.sp-line-mask, .sp-line { overflow: clip; padding-block: 0.08em; margin-block: -0.08em; }
 .u-river { position: relative; }
 .u-river::after {
   content: ''; position: absolute; inset-inline: 0; bottom: 0.05em; height: 1px; background: var(--brass);
@@ -93,3 +93,4 @@ details[open] .faq__bar { transform: scaleY(0); }
 }
 [dir='rtl'] .u-river::after { transform-origin: right; }
 .u-river.is-drawn::after { transform: scaleX(1); }
+html.js-split [data-split]:not(.is-split) { visibility: hidden; }

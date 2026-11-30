@@ -15,20 +15,35 @@ test('plays once then removes itself', async ({ page }) => {
 })
 
 test('scroll is locked during the intro only', async ({ page }) => {
+  // record in-page so a slow runner can't miss the short intro window
+  await page.addInitScript(() => {
+    const check = () => {
+      const html = document.documentElement
+      if (document.querySelector('[data-intro-overlay]') && html.classList.contains('lenis-stopped')) window.__lockedDuringIntro = true
+    }
+    new MutationObserver(check).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
+  })
   await page.goto('/', { waitUntil: 'commit' })
-  await expect(overlay(page)).toBeAttached()
-  await expect(page.locator('html')).toHaveClass(/lenis-stopped/)
+  await page.waitForFunction(() => window.__lockedDuringIntro === true)
   await expect(overlay(page)).not.toBeAttached({ timeout: 2500 })
   await expect(page.locator('html')).not.toHaveClass(/lenis-stopped/)
 })
 
 test('RTL: EN letters still run N-A-H-R-A left to right', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('nahra-lang', 'ar'))
-  await page.goto('/')
-  const xs = await page.locator('[data-intro-en] > span').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().x))
+  // capture in-page: on a slow runner the intro can be gone by the time goto('/') resolves
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      const els = [...document.querySelectorAll('[data-intro-en] > span')]
+      if (els.length === 5 && !window.__intro) window.__intro = { xs: els.map((e) => e.getBoundingClientRect().x), text: els.map((e) => e.textContent) }
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.goto('/', { waitUntil: 'commit' })
+  await page.waitForFunction(() => window.__intro)
+  const { xs, text } = await page.evaluate(() => window.__intro)
   expect(xs).toHaveLength(5)
   expect(xs).toEqual([...xs].sort((a, b) => a - b))
-  expect(await page.locator('[data-intro-en] > span').allTextContents()).toEqual(['N', 'A', 'H', 'R', 'A'])
+  expect(text).toEqual(['N', 'A', 'H', 'R', 'A'])
 })
 
 test('no intro on reload', async ({ page }) => {

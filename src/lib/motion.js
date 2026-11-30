@@ -10,6 +10,9 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 export const prefersReduced = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Pre-hide split headings until they are split (see .is-split in styles.css); never under reduced motion.
+if (typeof document !== 'undefined' && !prefersReduced()) document.documentElement.classList.add('js-split');
+
 let lenisInstance = null;
 export const getLenis = () => lenisInstance;
 
@@ -94,12 +97,16 @@ export function useSmoothScroll() {
 /** Split one [data-split] element; autoSplit re-runs `animate` after fonts load / resize. Arabic never splits to chars. */
 function splitEl(el, lang, animate) {
   const kind = splitMode(lang, el.dataset.split);
-  return SplitText.create(el, {
-    type: kind === 'chars' ? 'words,chars' : kind,
-    mask: 'lines', linesClass: 'sp-line', wordsClass: 'sp-word', charsClass: 'sp-char',
-    aria: 'auto', autoSplit: true,
-    onSplit: self => animate(self, kind),
-  });
+  const show = () => el.classList.add('is-split');
+  try {
+    return SplitText.create(el, {
+      // mask:'lines' only wraps when 'lines' is in type
+      type: kind === 'chars' ? 'lines,words,chars' : kind === 'words' ? 'lines,words' : 'lines',
+      mask: 'lines', linesClass: 'sp-line', wordsClass: 'sp-word', charsClass: 'sp-char',
+      aria: 'auto', autoSplit: true,
+      onSplit: self => { try { return animate(self, kind); } finally { show(); } }, // from-state is set by now
+    });
+  } catch (e) { show(); console.error(e); } // never leave a headline hidden
 }
 
 let heroImgPlayed = false; // the image wipe runs once per page load, not on language switch
