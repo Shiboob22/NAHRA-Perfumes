@@ -39,18 +39,13 @@
     <!-- homepage intro -->
     <template id="intro-template">
       <div class="intro" data-intro-overlay aria-hidden="true">
-        <div class="intro__half intro__half--l" data-intro-half="l"></div>
-        <div class="intro__half intro__half--r" data-intro-half="r"></div>
+        <!-- The dividing edge follows the two Bézier bends of the logo’s river mark. -->
+        <svg class="intro__curtain" viewBox="43.15 12 20 14" preserveAspectRatio="none" aria-hidden="true">
+          <path class="intro__half--l" d="M53.15 12 c-3.22 2.94 3.22 5.18 0 7.70 c-3.22 2.52 3.22 4.34 0 6.30 H43 V12 Z"/>
+          <path class="intro__half--r" d="M53.15 12 c-3.22 2.94 3.22 5.18 0 7.70 c-3.22 2.52 3.22 4.34 0 6.30 H64 V12 Z"/>
+        </svg>
         <div class="intro__content" data-intro-content>
-          <svg class="intro__line" viewBox="0 0 2 100" preserveAspectRatio="none">
-            <path data-intro-line d="M1 0V100" pathLength="1" stroke="#9A6B2F" stroke-width="1.5" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="1" stroke-dashoffset="1" />
-          </svg>
-          <div class="intro__lockup">
-            <div class="intro__en" lang="en" data-intro-en>
-              <span>N</span><span>A</span><span>H</span><span>R</span><span>A</span>
-            </div>
-            <span class="intro__ar" lang="ar" data-intro-ar>نهرة</span>
-          </div>
+          <!-- stacked NAHRA logo -->
         </div>
       </div>
     </template>

@@ -137,15 +137,11 @@ details[open] .faq__bar { transform: scaleY(0); }
 
 /* Intro overlay */
 .intro { position: fixed; inset: 0; z-index: 100; pointer-events: auto; }
-.intro__half { position: absolute; inset: 0; background: var(--paper); will-change: transform; }
-.intro__half--l { clip-path: inset(0 50% 0 0); }
-.intro__half--r { clip-path: inset(0 0 0 50%); }
-.intro__content { position: absolute; inset: 0; }
-.intro__line { position: absolute; top: 0; left: 50%; width: 2px; height: 42%; margin-left: -1px; overflow: visible; }
-.intro__lockup { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--ink); }
-.intro__en { direction: ltr; display: flex; overflow: hidden; padding: 0 0.1em; font-family: 'Fraunces', Georgia, serif; font-weight: 300; font-size: clamp(2.6rem, 9vw, 6rem); letter-spacing: 0.22em; line-height: 1.2; }
-.intro__en > span { display: inline-block; }
-.intro__ar { font-family: 'Reem Kufi', sans-serif; font-weight: 500; font-size: clamp(1.2rem, 3vw, 2rem); color: var(--brass); }
+.intro__curtain { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--paper); }
+.intro__curtain path { stroke: var(--paper); stroke-width: 1px; vector-effect: non-scaling-stroke; transform-box: view-box; }
+.intro__content { position: absolute; inset: 0; display: grid; place-items: center; }
+.intro__content > svg { display: block; width: clamp(170px, 22vw, 260px); height: auto; max-height: 55svh; }
+
 
 /* kinetic type: lines rise out of a mask; padding trick keeps descenders / Arabic marks inside it */
 .sp-line-mask, .sp-line { overflow: clip; padding-block: 0.08em; margin-block: -0.08em; }
@@ -373,12 +369,14 @@ html[lang='ar'] .root[lang='en'] { visibility: hidden; }
 
 
 html.intro-active { overflow: hidden; }
-.intro__line path { animation: intro-line .6s ease forwards; }
 
+.intro__content > svg > path { stroke-dasharray: 18; animation: intro-river .48s ease-out both; }
+.intro__content > svg > g { animation: intro-wordmark .32s .18s ease-out both; }
+@keyframes intro-river { from { stroke-dashoffset: 18; } to { stroke-dashoffset: 0; } }
+@keyframes intro-wordmark { from { opacity: 0; } to { opacity: 1; } }
 .intro__content { animation: intro-fade .25s 0.85s both; }
 .intro__half--l { animation: intro-left .55s 0.85s ease-in-out forwards; }
 .intro__half--r { animation: intro-right .55s 0.85s ease-in-out forwards; }
-@keyframes intro-line { to { stroke-dashoffset: 0; } }
 
 @keyframes intro-fade { to { opacity: 0; } }
 @keyframes intro-left { to { transform: translateX(-100%); } }

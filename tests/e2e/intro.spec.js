@@ -29,22 +29,14 @@ test('scroll is locked during the intro only', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveClass(/intro-active/)
 })
 
-test('RTL: EN letters still run N-A-H-R-A left to right', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('nahra-lang', 'ar'))
-  // capture in-page: on a slow runner the intro can be gone by the time goto('/') resolves
-  await page.addInitScript(() => {
-    new MutationObserver(() => {
-      const els = [...document.querySelectorAll('[data-intro-en] > span')]
-      if (els.length === 5 && !window.__intro) window.__intro = { xs: els.map((e) => e.getBoundingClientRect().x), text: els.map((e) => e.textContent) }
-    }).observe(document, { childList: true, subtree: true })
+for (const lang of ['en', 'ar']) {
+  test(`official stacked logo appears in the ${lang} intro`, async ({ page }) => {
+    await page.goto('/?lang=' + lang, { waitUntil: 'commit' })
+    const logo = overlay(page).locator('.intro__content > svg')
+    await expect(logo).toBeVisible()
+    await expect(logo).toHaveAttribute('viewBox', '0 0 106.3 87.4')
   })
-  await page.goto('/', { waitUntil: 'commit' })
-  await page.waitForFunction(() => window.__intro)
-  const { xs, text } = await page.evaluate(() => window.__intro)
-  expect(xs).toHaveLength(5)
-  expect(xs).toEqual([...xs].sort((a, b) => a - b))
-  expect(text).toEqual(['N', 'A', 'H', 'R', 'A'])
-})
+}
 
 test('no intro on reload', async ({ page }) => {
   await page.goto('/')
