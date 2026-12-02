@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { pagePaths, pageShare } from './src/lib/share.js';
 
-function localizedHtml(template, lang, origin, path = '/') {
+function localizedHtml(template, lang, origin, path = '/', fonts = {}) {
   const { title, description, locale, imageAlt, image } = pageShare(path, lang);
   const metadata = [
     `<title>${title}</title>`,
@@ -16,6 +16,13 @@ function localizedHtml(template, lang, origin, path = '/') {
     '<meta name="twitter:card" content="summary_large_image">',
   ];
   if (pagePaths.includes(path)) template = template.replace(/<link rel="preload" as="image"[\s\S]*?\/>/gs, '');
+  if (pagePaths.includes(path)) {
+    template = template.replace(/<!-- homepage intro -->[\s\S]*?<!-- end homepage intro -->/, '');
+  } else {
+    const name = lang === 'ar' ? 'reem-kufi-arabic' : 'fraunces-latin';
+    const href = Object.keys(fonts).find(file => file.startsWith('assets/' + name + '-') && !file.includes('italic') && file.endsWith('.woff2'));
+    metadata.push(`<link rel="preload" as="font" type="font/woff2" crossorigin media="(max-width: 650px)" href="/${href || 'src/assets/fonts/' + name + '.woff2'}">`);
+  }
   return template.replace('<html lang="en" dir="ltr">', `<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">`)
     .replace('<!-- localized share metadata -->', metadata.join('\n    '));
 }
@@ -35,13 +42,13 @@ function localizedPages() {
       const template = entry.source;
       const host = process.env.VERCEL_URL;
       const origin = process.env.VITE_SITE_ORIGIN || (host ? 'https://' + host : '');
-      this.emitFile({ type: 'asset', fileName: 'ar.html', source: localizedHtml(template, 'ar', origin) });
+      this.emitFile({ type: 'asset', fileName: 'ar.html', source: localizedHtml(template, 'ar', origin, '/', bundle) });
       for (const path of pagePaths) {
         for (const lang of ['en', 'ar']) {
           this.emitFile({ type: 'asset', fileName: path.slice(1) + '-' + lang + '.html', source: localizedHtml(template, lang, origin, path) });
         }
       }
-      entry.source = localizedHtml(template, 'en', origin);
+      entry.source = localizedHtml(template, 'en', origin, '/', bundle);
     },
     configurePreviewServer(server) {
       server.middlewares.use((req, _res, next) => {

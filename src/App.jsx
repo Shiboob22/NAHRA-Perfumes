@@ -7,7 +7,6 @@ import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import DuskCollection from './components/DuskCollection.jsx';
 import { useBreakpoints } from './lib/useBreakpoints.js';
-import Intro from './components/Intro.jsx';
 import House from './components/House.jsx';
 import Story from './components/Story.jsx';
 import Craft from './components/Craft.jsx';
@@ -26,7 +25,6 @@ export default function App({ initialLang = 'en', requestedLang }) {
 
   return (
     <div ref={rootRef} className="root" dir={ctx.dir} lang={lang}>
-      <Intro />
       <River rootRef={rootRef} contentRef={fadeRef} lang={lang} refreshRef={refreshMotionRef} />
       <div ref={fadeRef} style={{ transition: 'opacity 200ms ease' }}>
         <a href="#main" className="skip">{t.skip}</a>

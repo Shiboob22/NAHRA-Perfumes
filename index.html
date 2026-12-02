@@ -36,6 +36,54 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 48'%3E%3Cpath d='M15.9 9C9 15.3 22.8 20.1 15.9 25.5C9 30.9 22.8 34.8 15.9 39' fill='none' stroke='%231F1B17' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
   </head>
   <body>
+    <!-- homepage intro -->
+    <template id="intro-template">
+      <div class="intro" data-intro-overlay aria-hidden="true">
+        <div class="intro__half intro__half--l" data-intro-half="l"></div>
+        <div class="intro__half intro__half--r" data-intro-half="r"></div>
+        <div class="intro__content" data-intro-content>
+          <svg class="intro__line" viewBox="0 0 2 100" preserveAspectRatio="none">
+            <path data-intro-line d="M1 0V100" pathLength="1" stroke="#9A6B2F" stroke-width="1.5" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="1" stroke-dashoffset="1" />
+          </svg>
+          <div class="intro__lockup">
+            <div class="intro__en" lang="en" data-intro-en>
+              <span>N</span><span>A</span><span>H</span><span>R</span><span>A</span>
+            </div>
+            <span class="intro__ar" lang="ar" data-intro-ar>نهرة</span>
+          </div>
+        </div>
+      </div>
+    </template>
+    <script>
+      {
+        const template = document.getElementById('intro-template');
+        const motion = matchMedia('(prefers-reduced-motion: reduce)');
+        const navigation = performance.getEntriesByType('navigation')[0];
+        try {
+          if (location.pathname === '/' && !location.hash && !motion.matches &&
+              (!navigation || navigation.type === 'navigate') && !window.nahraInteracted &&
+              !window.scrollY && !sessionStorage.getItem('nahra-intro')) {
+            sessionStorage.setItem('nahra-intro', '1');
+            const overlay = template.content.firstElementChild;
+            template.before(overlay);
+            document.documentElement.classList.add('intro-active');
+            const events = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide'];
+            function finish() {
+              clearTimeout(timer);
+              overlay.remove();
+              document.documentElement.classList.remove('intro-active');
+              for (const event of events) window.removeEventListener(event, finish, true);
+              motion.removeEventListener('change', finish);
+            }
+            const timer = setTimeout(finish, 1400);
+            for (const event of events) window.addEventListener(event, finish, {capture:true, passive:true});
+            motion.addEventListener('change', finish);
+          }
+        } catch {}
+        template.remove();
+      }
+    </script>
+    <!-- end homepage intro -->
     <div id="root"><!-- nahra:primary --></div>
     <template id="nahra-alternate"><!-- nahra:alternate --></template>
     <script>

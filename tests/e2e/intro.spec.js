@@ -72,3 +72,36 @@ test('hero image loads under the intro', async ({ page }) => {
     .poll(() => page.evaluate(() => performance.getEntriesByType('resource').some((e) => e.name.includes('hero-collection'))), { timeout: 1000 })
     .toBe(true)
 })
+
+test('intro finishes independently of the interactive app', async ({ page }) => {
+  await page.route('**/assets/hydrate-*.js', route => route.abort())
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(overlay(page)).toBeVisible()
+  await expect(overlay(page)).not.toBeAttached()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+})
+
+test('blocked session storage leaves the homepage usable', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'sessionStorage', {
+    get() { throw new DOMException('Blocked', 'SecurityError') }
+  }))
+  await page.goto('/')
+  await expect(overlay(page)).toHaveCount(0)
+  await expect(page.locator('html')).not.toHaveClass(/intro-active/)
+})
+
+test('scent taps give local feedback and open each selected bottle', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  for (const lang of ['en', 'ar']) {
+    for (const slug of ['abnous', 'asal', 'zahr', 'nahra']) {
+      await page.goto('/?lang=' + lang + '#scents')
+      const choice = page.locator('.dusk__choice[href*="/' + slug + '?"]')
+      const note = page.locator('#note-' + slug)
+      await expect(choice).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)')
+      await note.tap()
+      await expect(note).toHaveAttribute('aria-pressed', 'true')
+      await choice.tap()
+      await expect(page).toHaveURL(new RegExp('/scents/' + slug + '\\?lang=' + lang + '$'))
+    }
+  }
+})

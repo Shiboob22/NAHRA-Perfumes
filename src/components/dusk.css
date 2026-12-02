@@ -61,3 +61,9 @@
 .dusk__descriptors button { min-height:44px; padding:4px 2px; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer; }
 .dusk__descriptors button[aria-pressed=true] { text-decoration:underline; text-underline-offset:.3em; }
 .dusk__descriptors button:focus-visible { outline:2px solid var(--brass); outline-offset:-3px; }
+
+.dusk__choice, .dusk__descriptors button { -webkit-tap-highlight-color: transparent; }
+.dusk__choice:active .dusk__name, .dusk__descriptors button:active {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
