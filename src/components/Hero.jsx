@@ -12,7 +12,7 @@ export default function Hero({ t, dir }) {
           <source type="image/webp" media={widePhoto} srcSet={srcSet('hero-collection', 'webp')} sizes="100vw" />
           <source type="image/webp" srcSet={srcSet('hero-collection-portrait', 'webp')} sizes="100vw" />
           <source media={widePhoto} srcSet="/assets/hero-collection.png" />
-          <img src="/assets/hero-collection-portrait.png" className="hero__image" data-par="0.08" data-par-hero alt={t.hero.alt} fetchpriority="high" />
+          <img src="/assets/hero-collection-portrait.png" className="hero__image" alt={t.hero.alt} fetchpriority="high" />
         </picture>
         <div className="hero__anchor" data-river="hero" aria-hidden="true" />
       </div>

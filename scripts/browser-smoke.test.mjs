@@ -313,3 +313,26 @@ for (const lang of ['en', 'ar']) {
     });
   });
 }
+
+test('the hero photograph keeps its framing when the first scroll activates motion', async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    for (const lang of ['en', 'ar']) {
+      await withPage({ viewport, reducedMotion: 'no-preference' }, async page => {
+        await page.addInitScript(() => sessionStorage.setItem('nahra-intro', '1'));
+        await page.goto(new URL('/?lang=' + lang, url).href);
+        await page.waitForFunction(() => document.querySelector('#nahra-river')?.hasAttribute('d'));
+        const image = page.locator('.hero__image');
+        const framing = () => image.evaluate(img => {
+          const rect = img.getBoundingClientRect();
+          const frame = img.closest('.hero__media').getBoundingClientRect();
+          return [rect.width, rect.height, rect.x - frame.x, rect.y - frame.y].map(Math.round);
+        });
+        const initial = await framing();
+        await page.mouse.wheel(0, 80);
+        await page.waitForFunction(() => scrollY > 0 && document.documentElement.classList.contains('lenis'));
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.deepEqual(await framing(), initial, lang + ' at ' + viewport.width);
+      });
+    }
+  }
+});

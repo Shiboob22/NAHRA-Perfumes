@@ -100,14 +100,6 @@ export function useScrollMotion(rootRef, layoutKey, lang) {
     if (!root || prefersReduced()) return;
     const hero = root.querySelector('#top');
     const ctx = gsap.context(() => {
-      root.querySelectorAll('[data-par]').forEach(img => {
-        const k = parseFloat(img.dataset.par) || 0.1;
-        // <picture> is display:contents (no box), so trigger on the real image wrapper
-        const wrap = img.closest('picture')?.parentElement ?? img.parentElement;
-        gsap.fromTo(img,
-          { yPercent: -k * 45, scale: 1 + k * 1.4 },
-          { yPercent: k * 45, ease: 'none', scrollTrigger: { trigger: wrap, start: 'top bottom', end: 'bottom top', scrub: true } });
-      });
       root.querySelectorAll('[data-clip]').forEach(fig => {
         gsap.fromTo(fig,
           { clipPath: 'inset(6% 22% 0% 22% round 50vw 50vw 0vw 0vw)' },
