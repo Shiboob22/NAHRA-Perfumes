@@ -296,3 +296,20 @@ for (const lang of ['en', 'ar']) {
     });
   });
 }
+
+for (const lang of ['en', 'ar']) {
+  test('direct scent links show the bottle, copy and Delivery action without JavaScript in ' + lang, async () => {
+    await withPage({ ...slowMobile, javaScriptEnabled: false }, async page => {
+      for (const [index, slug] of ['abnous', 'asal', 'zahr', 'nahra'].entries()) {
+        const number = String(index + 1).padStart(2, '0');
+        await page.goto(new URL('/scents/' + slug + '?lang=' + lang, url).href);
+        assert.equal(await page.locator('.journey').getAttribute('lang'), lang);
+        assert.ok(await page.locator('.scent-heading p').isVisible());
+        assert.ok(await page.locator('.scent-campaign').evaluate((img, slug) => img.naturalWidth > 0 && img.currentSrc.includes(slug + '-lead'), slug));
+        const delivery = page.locator('.scent-purchase a');
+        assert.ok(await delivery.isVisible());
+        assert.equal(await delivery.getAttribute('href'), '/delivery?lang=' + lang + '&scent=' + number);
+      }
+    });
+  });
+}

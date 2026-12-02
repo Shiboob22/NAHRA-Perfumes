@@ -1,6 +1,8 @@
 import { renderToString } from 'react-dom/server';
 import App from './App.jsx';
 
-export function renderPage(lang) {
-  return renderToString(<App initialLang={lang} />);
+import Journey from './components/Journey.jsx';
+
+export function renderPage(lang, path) {
+  return renderToString(path === '/' ? <App initialLang={lang} /> : <Journey path={path} initialLang={lang} />);
 }

@@ -36,15 +36,16 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 48'%3E%3Cpath d='M15.9 9C9 15.3 22.8 20.1 15.9 25.5C9 30.9 22.8 34.8 15.9 39' fill='none' stroke='%231F1B17' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
   </head>
   <body>
-    <div id="root"><!-- nahra:en --></div>
-    <template id="nahra-ar"><!-- nahra:ar --></template>
+    <div id="root"><!-- nahra:primary --></div>
+    <template id="nahra-alternate"><!-- nahra:alternate --></template>
     <script>
       {
-        const arabic = document.getElementById('nahra-ar');
-        if (document.documentElement.lang === 'ar') {
-          document.getElementById('root').replaceChildren(arabic.content);
+        const alternate = document.getElementById('nahra-alternate');
+        const root = document.getElementById('root');
+        if (alternate.content.firstElementChild?.lang === document.documentElement.lang) {
+          root.replaceChildren(alternate.content);
         }
-        arabic.remove();
+        alternate.remove();
       }
     </script>
     <script type="module" src="/src/main.jsx"></script>
