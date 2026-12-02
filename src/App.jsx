@@ -5,7 +5,9 @@ import { useDeferredMotion } from './lib/useDeferredMotion.js';
 import River from './components/River.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
-import Scents from './components/Scents.jsx';
+import DuskCollection from './components/DuskCollection.jsx';
+import { useBreakpoints } from './lib/useBreakpoints.js';
+import Intro from './components/Intro.jsx';
 import House from './components/House.jsx';
 import Story from './components/Story.jsx';
 import Craft from './components/Craft.jsx';
@@ -19,17 +21,19 @@ export default function App({ initialLang = 'en', requestedLang }) {
   const [lang, setLang, fadeRef] = useLang(initialLang, requestedLang);
 
   const t = S[lang], ar = lang === 'ar';
-  const ctx = { t, lang, ar, dir: ar ? 'rtl' : 'ltr', arrow: ar ? '←' : '→', waMain: WA + encodeURIComponent(t.order.msg) };
+  const { narrow } = useBreakpoints();
+  const ctx = { narrow, orderTitle: WA ? t.nav.order : t.order.infoTitle, t, lang, ar, dir: ar ? 'rtl' : 'ltr', arrow: ar ? '←' : '→', waMain: WA && WA + encodeURIComponent(t.order.msg) };
 
   return (
     <div ref={rootRef} className="root" dir={ctx.dir} lang={lang}>
+      <Intro />
       <River rootRef={rootRef} contentRef={fadeRef} lang={lang} refreshRef={refreshMotionRef} />
       <div ref={fadeRef} style={{ transition: 'opacity 200ms ease' }}>
         <a href="#main" className="skip">{t.skip}</a>
         <Header {...ctx} setLang={setLang} />
         <main id="main" tabIndex={-1}>
           <Hero {...ctx} />
-          <Scents {...ctx} />
+          <DuskCollection {...ctx} />
           <House {...ctx} />
           <Story {...ctx} />
           <Craft {...ctx} />

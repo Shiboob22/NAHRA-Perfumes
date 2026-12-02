@@ -115,8 +115,9 @@ test('hero and controls work before and after a failed motion request', async ()
       await failed;
       await page.locator('#faq summary').first().click();
       assert.equal(await page.locator('#faq details').first().getAttribute('open'), '');
-      assert.match(await page.locator('#order a[href*="wa.me"]').first().getAttribute('href'), /^https:\/\/wa\.me\//);
-      assert.equal(await page.locator('#scents article').count(), 4);
+      assert.ok(await page.locator('#order .order__terms').last().isVisible());
+      assert.equal(await page.locator('#order a[href*="wa.me"]').count(), 0);
+      assert.equal(await page.locator('#scents a.dusk__choice').count(), 4);
       await page.reload();
       await page.waitForFunction(() => document.documentElement.dir === 'rtl');
       assert.deepEqual(errors, []);
@@ -141,12 +142,12 @@ for (const { lang, width, height, dpr, portrait } of viewports) {
       await page.addInitScript(lang => localStorage.setItem('nahra-lang', lang), lang);
       await page.goto(url);
       await page.waitForFunction(() => document.querySelector('#top picture img')?.naturalWidth > 0);
-      await page.locator('#scents .card img').first().scrollIntoViewIfNeeded();
-      await page.waitForFunction(() => document.querySelector('#scents .card img').naturalWidth > 0);
+      await page.locator('#scents .dusk__bottle').first().scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('#scents .dusk__bottle').naturalWidth > 0);
 
       const result = await page.evaluate(async () => {
         await document.fonts.ready;
-        const img = document.querySelector('#scents .card img');
+        const img = document.querySelector('#scents .dusk__bottle');
         return {
           lang: document.documentElement.lang,
           dir: document.documentElement.dir,
@@ -197,7 +198,7 @@ for (const lang of ['en', 'ar']) {
       assert.equal(await page.locator('html').getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr');
       assert.ok(await page.locator('#hero-title').isVisible());
       assert.match(await page.locator('#top img').evaluate(img => img.currentSrc), /hero-collection-portrait/);
-      assert.equal(await page.locator('#scents article').count(), 4);
+      assert.equal(await page.locator('#scents a.dusk__choice').count(), 4);
     });
   });
 }
@@ -247,20 +248,14 @@ test('the static language control retains a choice before the bootstrap download
   });
 });
 
-test('the image size fallback matches grown desktop cards', async () => {
+test('the responsive bottle is sharp on a high-density desktop', async () => {
   await withPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 }, async page => {
-    await page.route('**/assets/index-*.js', route => route.abort());
-    await page.route(request => request.href === url, async route => {
-      const response = await route.fetch();
-      const html = (await response.text()).replaceAll('sizes="auto, ', 'sizes="');
-      await route.fulfill({ response, body: html });
-    });
     await page.goto(url);
-    const image = page.locator('#scents .card img').first();
+    const image = page.locator('#scents .dusk__bottle').first();
     await image.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelector('#scents .card img').naturalWidth > 0);
+    await page.waitForFunction(() => document.querySelector('#scents .dusk__bottle').naturalWidth > 0);
     const { pixels, source } = await image.evaluate(img => ({ pixels: img.clientWidth * devicePixelRatio, source: img.currentSrc }));
-    assert.ok(Number(source.match(/-(\d+)\.avif$/)?.[1]) >= pixels * 0.9, `${source} is below the rendered ${pixels} px`);
+    assert.ok(Number(source.match(/-(\d+)\.webp$/)?.[1]) >= pixels * 0.9, `${source} is below the rendered ${pixels} px`);
   });
 });
 
@@ -281,3 +276,23 @@ test('scrolling can activate the page while the hero photo is stalled', async ()
     }
   });
 });
+
+for (const lang of ['en', 'ar']) {
+  test('all four scent links retain the bottle and language through delivery in ' + lang, async () => {
+    await withPage({ ...slowMobile, reducedMotion: 'reduce' }, async page => {
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      for (const [index, slug] of ['abnous', 'asal', 'zahr', 'nahra'].entries()) {
+        const number = String(index + 1).padStart(2, '0');
+        await page.goto(new URL('/?lang=' + lang + '#scents', url).href);
+        await page.locator('.dusk__choice').nth(index).click();
+        await page.waitForURL('**/scents/' + slug + '?lang=' + lang);
+        await page.locator('.product-copy a[href*="/delivery"]').click();
+        await page.waitForURL('**/delivery?lang=' + lang + '&scent=' + number);
+        assert.match(await page.locator('.delivery-bottle a').getAttribute('href'), new RegExp('/scents/' + slug));
+        assert.equal(await page.locator('html').getAttribute('lang'), lang);
+      }
+      assert.deepEqual(errors, []);
+    });
+  });
+}

@@ -6,6 +6,13 @@
     <script>
       {
         let requestedLanguage;
+        const markInteraction = () => {
+          window.nahraInteracted = true;
+          document.removeEventListener('pointerdown', markInteraction, true);
+          document.removeEventListener('keydown', markInteraction, true);
+        };
+        document.addEventListener('pointerdown', markInteraction, true);
+        document.addEventListener('keydown', markInteraction, true);
         function rememberLanguage(event) {
           const button = event.target.closest?.('button.lang-btn');
           if (button) requestedLanguage = button.lang;
@@ -16,18 +23,15 @@
           return requestedLanguage;
         };
         try {
-          if (localStorage.getItem('nahra-lang') === 'ar') {
+          const query = new URLSearchParams(location.search).get('lang');
+          if (query === 'ar' || (query !== 'en' && localStorage.getItem('nahra-lang') === 'ar')) {
             document.documentElement.lang = 'ar';
             document.documentElement.dir = 'rtl';
           }
         } catch {}
       }
     </script>
-    <title>NAHRA · نهرة — Perfume, blended in Cairo</title>
-    <meta name="description" content="NAHRA (نهرة) is an Egyptian perfume house. Four eaux de parfum, 50 ml each, blended in Cairo in small numbered batches." />
-    <meta property="og:title" content="NAHRA · نهرة — Perfume, blended in Cairo" />
-    <meta property="og:description" content="Egypt has been making perfume along its river for five thousand years. Nahra brings the name home." />
-    <meta property="og:type" content="website" />
+    <!-- localized share metadata -->
     <meta name="theme-color" content="#FAF7F2" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 48'%3E%3Cpath d='M15.9 9C9 15.3 22.8 20.1 15.9 25.5C9 30.9 22.8 34.8 15.9 39' fill='none' stroke='%231F1B17' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
   </head>

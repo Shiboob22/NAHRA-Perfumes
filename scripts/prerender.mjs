@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 
-const index = new URL('../dist/index.html', import.meta.url);
+
 const server = await createServer({
   server: { middlewareMode: true, hmr: false, watch: null },
   appType: 'custom',
@@ -9,13 +9,17 @@ const server = await createServer({
 
 try {
   const { renderPage } = await server.ssrLoadModule('/src/prerender.jsx');
-  let html = await readFile(index, 'utf8');
-  for (const lang of ['en', 'ar']) {
-    const placeholder = `<!-- nahra:${lang} -->`;
-    if (!html.includes(placeholder)) throw new Error(`Missing prerender placeholder for ${lang}`);
-    html = html.replace(placeholder, () => renderPage(lang));
+  const pages = Object.fromEntries(['en', 'ar'].map(lang => [lang, renderPage(lang)]));
+  for (const file of ['index.html', 'ar.html']) {
+    const target = new URL('../dist/' + file, import.meta.url);
+    let html = await readFile(target, 'utf8');
+    for (const [lang, page] of Object.entries(pages)) {
+      const marker = '<!-- nahra:' + lang + ' -->';
+      if (!html.includes(marker)) throw new Error('Missing prerender placeholder ' + marker);
+      html = html.replace(marker, () => page);
+    }
+    await writeFile(target, html);
   }
-  await writeFile(index, html);
   console.log('Prerendered English and Arabic landing pages.');
 } finally {
   await server.close();

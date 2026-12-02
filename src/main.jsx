@@ -1,4 +1,5 @@
 import './styles.css';
+import './components/dusk.css';
 
 const root = document.getElementById('root');
 const initialLang = document.documentElement.lang === 'ar' ? 'ar' : 'en';

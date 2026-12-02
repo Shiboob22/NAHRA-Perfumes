@@ -2,7 +2,7 @@ import { srcSet } from './Picture.jsx';
 
 const widePhoto = '(min-width: 1000px), (min-width: 640px) and (min-aspect-ratio: 20/23)';
 
-export default function Hero({ t, dir, waMain }) {
+export default function Hero({ t, dir }) {
   return (
     <section id="top" className="hero" aria-labelledby="hero-title">
       <div className="hero__media">
@@ -17,16 +17,15 @@ export default function Hero({ t, dir, waMain }) {
         <div className="hero__anchor" data-river="hero" aria-hidden="true" />
       </div>
       <div className="hero__copy" dir={dir}>
-        <div className="hero__intro">
+        <div className="hero__intro hero__portrait-copy">
           <h1 id="hero-title" className="display hero__title">
-            <span>{t.hero.l1}</span>
-            <span>{t.hero.l2}</span>
+            <span key={t.hero.l1} data-split="chars">{t.hero.l1}</span>
+            <span key={t.hero.l2} data-split="chars">{t.hero.l2}</span>
           </h1>
           <p className="hero__lead">{t.hero.sub}</p>
-        </div>
-        <div className="ctas hero__actions">
-          <a className="btn btn--outline" href="#scents">{t.hero.discover}</a>
-          <a className="btn btn--solid" href={waMain} target="_blank" rel="noopener">{t.order.wa}</a>
+          <div className="ctas hero__actions">
+            <a className="btn btn--solid" href="#scents">{t.hero.discover}</a>
+          </div>
         </div>
       </div>
       <p className="label hero__caption" dir={dir}>{t.hero.caption}</p>

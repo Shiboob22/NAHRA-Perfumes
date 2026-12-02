@@ -39,52 +39,49 @@ export default function River({ rootRef, contentRef, lang, refreshRef }) {
 
       const f = q('hero');
       if (f) { p(f.cx, f.t + f.h * 0.45, Dn); p(f.cx, f.b + 30, Dn); }
-      const sc = q('scents'), rowEl = qe('row'), cards = qa('card');
-      if (sc && rowEl && cards.length) {
-        const row = R(rowEl), cb = Math.max(...cards.map(c => c.b));
-        p(mid, sc.t + 7 * vh, Bk);
-        p(xS, row.t + 40, Dn);
-        if (rowEl.scrollWidth > rowEl.clientWidth + 4) {
-          p(xS, cb + 24, Dn); p(mid, cb + 56, F); p(xE, cb + 30, F);
-        } else {
-          p(xS, cb + 20, Dn);
-          cards.forEach((c, i) => {
-            p(c.cx, cb + 58, F);
-            if (i < cards.length - 1) p((c.en + cards[i + 1].st) / 2, cb + 18, F);
-          });
-          p(xE, cb + 36, F);
+        const shore = q('shore');
+        const sc = q('scents'), rowEl = qe('row'), cards = qa('card');
+        if (sc && shore) {
+          p(xS, sc.t, Dn);
+          p(xS, shore.t - 24, Dn);
+          p(shore.st + s * 32, shore.t, F);
+          p(shore.en - s * 32, shore.t, F);
+          p(xE, shore.t + 24, Dn);
         }
-        p(xE, cb + 110, Dn);
-      }
-      const st = q('story'), beats = qa('beat'), blocks = qa('block'), titles = qa('title');
-      if (st && titles.length) {
-        p(mid, st.t + 5 * vh, Bk);
-        titles.forEach((T, i) => {
-          const Bt = beats[i], bl = blocks[i];
-          const pre = bl.st - s * 3 * vw, post = bl.en + s * 3 * vw;
-          if (i > 0) p(pre, Bt.t + 2 * vh, Dn);
-          p(pre, T.t - 6, Dn);
-          p(T.st, T.b, F);
-          p(bl.en, T.b, F);
-          p(post, T.b + 70, Dn);
-          p(post, Bt.b - 5 * vh, Dn);
-          if (i < titles.length - 1) p(mid, Bt.b - 1 * vh, Bk);
-        });
-      }
-      const qt = q('quote');
-      if (qt) { p(xE, qt.t, Dn); p(xE, qt.b, Dn); }
-      const cr = q('craft'), img = q('craftimg'), cols = q('cols');
-      if (cr && img && cols) {
-        p(xE, cr.t + 4 * vh, Dn);
-        p(img.cx, img.cy, Dn);
-        p(mid, cols.t - 5 * vh, Bk);
-        p(xS, cols.t + 30, Dn);
-        p(xS, cr.b - 4 * vh, Dn);
-      }
-      const fq = q('faq');
-      if (fq) p(xS, fq.cy, Dn);
-      const ol = q('orderlink');
-      if (ol) { p(ol.st - s * 3 * vw, ol.t, Dn); p(ol.st, ol.b + 8, F); p(ol.en, ol.b + 8, F); p(xE, ol.b + 90, Dn); }
+        if (sc && rowEl && cards.length) {
+          const row = R(rowEl), cb = Math.max(...cards.map(c => c.b));
+          p(xS, sc.t, Dn);
+          p(xS, row.t + 40, Dn);
+          if (rowEl.scrollWidth > rowEl.clientWidth + 4) {
+            p(xS, cb + 24, Dn); p(mid, cb + 56, F); p(xE, cb + 30, F);
+          } else {
+            p(xS, cb + 20, Dn);
+            cards.forEach((c, i) => {
+              p(c.cx, cb + 50, F);
+              if (i < cards.length - 1) p((c.en + cards[i + 1].st) / 2, cb + 28, F);
+            });
+            p(xE, cb + 36, F);
+          }
+          p(xE, cb + 110, Dn);
+        }
+        const st = q('story'), qt = q('quote');
+        if (st) {
+          p(xS, st.t - 32, Dn);
+          p(xS, st.t + 32, Dn);
+        }
+        if (st && qt) {
+          p(xS + s * vw, (st.t + qt.b) / 2, Dn);
+          p(xS, qt.b, Dn);
+        }
+        const cr = q('craft');
+        if (cr) {
+          p(xS, cr.t, Dn);
+          p(xS, cr.b, Dn);
+        }
+        const fq = q('faq');
+        if (fq) p(xS, fq.b, Dn);
+        const order = q('order');
+        if (order) p(xS, order.b, Dn);
       const ft = q('footer'), lk = q('lockup');
       let tail = [];
       if (ft && lk && lk.w) {

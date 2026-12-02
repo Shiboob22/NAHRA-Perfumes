@@ -26,7 +26,7 @@ export function useDeferredMotion() {
       }
     }
 
-    if (window.scrollY > 0) enhance();
+    if (window.nahraInteracted || window.scrollY > 0) enhance();
     else for (const event of navigationEvents) window.addEventListener(event, enhance, { passive: true });
 
     return () => {

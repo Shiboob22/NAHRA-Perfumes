@@ -1,0 +1,63 @@
+{
+  "routes": [
+    {
+      "src": "^/scents/(abnous|asal|zahr|nahra)/?$",
+      "dest": "/scents/$1-ar.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ar"
+        }
+      ]
+    },
+    {
+      "src": "^/scents/(abnous|asal|zahr|nahra)/?$",
+      "dest": "/scents/$1-en.html"
+    },
+    {
+      "src": "^/scents/?$",
+      "dest": "/scents-ar.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ar"
+        }
+      ]
+    },
+    {
+      "src": "^/scents/?$",
+      "dest": "/scents-en.html"
+    },
+    {
+      "src": "^/delivery/?$",
+      "dest": "/delivery-ar.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ar"
+        }
+      ]
+    },
+    {
+      "src": "^/delivery/?$",
+      "dest": "/delivery-en.html"
+    },
+    {
+      "src": "^/$",
+      "dest": "/ar.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ar"
+        }
+      ]
+    },
+    {
+      "handle": "filesystem"
+    }
+  ]
+}
