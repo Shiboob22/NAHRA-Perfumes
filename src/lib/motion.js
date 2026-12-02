@@ -53,42 +53,6 @@ function splitEl(el, lang, animate) {
   } catch (e) { show(); console.error(e); } // never leave a headline hidden
 }
 
-let heroImgPlayed = false; // the image wipe runs once per page load, not on language switch
-
-/** Hero entrance: waits for the intro; image wipes in (once), headline rises out of its mask, then sub / CTAs. */
-export function useHeroIntro(rootRef, lang, heroMode) {
-  useLayoutEffect(() => {
-    if (prefersReduced()) return;
-    const hero = rootRef.current?.querySelector('#top');
-    if (!hero) return;
-    let ctx, dead = false;
-    document.fonts.ready.then(() => {
-      if (dead) return;
-      const first = !heroImgPlayed;
-      heroImgPlayed = true;
-      ctx = gsap.context(() => {
-        const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-        const img = hero.querySelector('[data-intro]');
-        if (first && img) tl.from(img, { clipPath: 'inset(0% 0% 0% 100%)', opacity: 0.4, duration: 1.6, ease: 'power4.inOut', clearProps: 'clipPath,opacity' }, 0);
-        if (first) tl.from(hero.querySelectorAll('[data-reveal]'), { opacity: 0, y: 36, duration: 1.2, stagger: 0.11 }, 0.35);
-        const lines = [...hero.querySelectorAll('[data-split]')];
-        lines.forEach((el, i) => splitEl(el, lang, (s, kind) => {
-          if (i === lines.length - 1) {
-            const river = s.words[s.words.length - 1];
-            river?.classList.add('u-river');
-            gsap.delayedCall(0.35 + 0.4, () => river?.classList.add('is-drawn'));
-          }
-          return gsap.from(kind === 'chars' ? s.chars : s.words, {
-            yPercent: 110, duration: 1.1, ease: 'expo.out', delay: 0.35 + i * 0.1,
-            stagger: kind === 'chars' ? 0.035 : 0.08,
-          });
-        }));
-      }, hero);
-    });
-    return () => { dead = true; ctx?.revert(); };
-  }, [rootRef, lang, heroMode]);
-}
-
 /**
  * Scroll-linked motion. Rebuilt when layoutKey changes (language / breakpoint) so
  * swapped-in elements get triggers. Revealed elements are flagged data-shown and
@@ -149,7 +113,6 @@ export { gsap, ScrollTrigger };
 
 export default function Motion({ rootRef, lang, refreshRef }) {
   useSmoothScroll();
-  useHeroIntro(rootRef, lang);
   useScrollMotion(rootRef, lang, lang);
   useLayoutEffect(() => {
     refreshRef.current = () => ScrollTrigger.refresh();

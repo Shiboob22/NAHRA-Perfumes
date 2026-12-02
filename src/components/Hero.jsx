@@ -19,8 +19,8 @@ export default function Hero({ t, dir }) {
       <div className="hero__copy" dir={dir}>
         <div className="hero__intro hero__portrait-copy">
           <h1 id="hero-title" className="display hero__title">
-            <span key={t.hero.l1} data-split="chars">{t.hero.l1}</span>
-            <span key={t.hero.l2} data-split="chars">{t.hero.l2}</span>
+            <span>{t.hero.l1}</span>
+            <span><span className="u-river">{t.hero.l2}</span></span>
           </h1>
           <p className="hero__lead">{t.hero.sub}</p>
           <div className="ctas hero__actions">

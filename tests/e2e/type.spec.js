@@ -4,22 +4,19 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('nahra-intro', '1'))
 })
 
-test('EN hero split by chars', async ({ page }) => {
-  await page.goto('/')
-  await page.locator('a.skip').focus()
-  await page.keyboard.press('Shift')
-  await expect(page.locator('#hero-title .sp-char')).toHaveCount(17)
-})
-
-test('no intro on reload, AR hero split by words', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('nahra-lang', 'ar'))
-  await page.goto('/')
-  await page.locator('a.skip').focus()
-  await page.keyboard.press('Shift')
-  await expect(page.locator('#hero-title .sp-word').first()).toBeAttached()
-  await expect(page.locator('#hero-title .sp-char')).toHaveCount(0)
-  expect(await page.locator('#hero-title .sp-word').count()).toBeGreaterThanOrEqual(4)
-})
+for (const [lang, title] of [['en', 'Named for the river.'], ['ar', 'من النهر أخذنا اسمنا.']]) {
+  test(`the ${lang} headline stays readable through first scroll`, async ({ page }) => {
+    await page.goto('/?lang=' + lang)
+    const heading = page.getByRole('heading', { level: 1 })
+    await expect(heading).toHaveAccessibleName(title)
+    const original = await heading.innerHTML()
+    await page.evaluate(() => window.scrollBy(0, 64))
+    await expect(page.locator('html')).toHaveClass(/lenis/)
+    await expect(heading.locator('.sp-line-mask, .sp-char, .sp-word')).toHaveCount(0)
+    expect(await heading.innerHTML()).toBe(original)
+    await expect(heading).toHaveAccessibleName(title)
+  })
+}
 
 test('heading keeps its accessible name', async ({ page }) => {
   await page.goto('/')
@@ -28,16 +25,11 @@ test('heading keeps its accessible name', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Named for the river.')
 })
 
-test('language switch re-splits', async ({ page }) => {
+test('language switch preserves the Arabic headline', async ({ page }) => {
   await page.goto('/')
-  await page.locator('a.skip').focus()
-  await page.keyboard.press('Shift')
-  await expect(page.locator('#hero-title .sp-char').first()).toBeAttached()
   await page.getByRole('button', { name: 'عربي' }).click()
-  await expect(page.locator('#hero-title .sp-word').first()).toBeAttached()
-  await expect.poll(() => page.locator('#hero-title .sp-word').count()).toBeGreaterThanOrEqual(4)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('من النهر أخذنا اسمنا.')
   await expect(page.locator('#hero-title .sp-char')).toHaveCount(0)
-  await expect(page.locator('#hero-title')).toContainText('النهر')
 })
 
 test('quote lights by scroll', async ({ page }) => {
@@ -66,9 +58,9 @@ test('river underline draws', async ({ page }) => {
   await page.goto('/')
   await page.locator('a.skip').focus()
   await page.keyboard.press('Shift')
-  await page.waitForTimeout(2500)
-  const t = await page.evaluate(() => getComputedStyle(document.querySelector('.u-river'), '::after').transform)
-  expect(t).toBe('matrix(1, 0, 0, 1, 0, 0)')
+  const accent = page.locator('.u-river')
+  await expect.poll(() => accent.evaluate(el => getComputedStyle(el, '::after').transform)).toBe('none')
+  expect(await accent.evaluate(el => getComputedStyle(el, '::after').height)).toBe('1px')
 })
 
 test.describe('reduced motion', () => {
@@ -78,20 +70,21 @@ test.describe('reduced motion', () => {
   await page.locator('a.skip').focus()
   await page.keyboard.press('Shift')
     await page.waitForTimeout(500)
+    expect(await page.locator('.u-river').evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('none')
     await expect(page.locator('.sp-line, .sp-word, .sp-char')).toHaveCount(0)
   })
 })
 
-test('hero and titles are masked and never left hidden', async ({ page }) => {
+test('section titles are masked and the hero stays visible', async ({ page }) => {
   await page.goto('/')
   await page.locator('a.skip').focus()
   await page.keyboard.press('Shift')
-  for (const sel of ['#hero-title', '#scents-title', '#craft-title', '#faq-title', 'blockquote']) {
+  for (const sel of ['#scents-title', '#craft-title', '#faq-title', 'blockquote']) {
     const el = page.locator(sel)
     await expect(el.locator('.sp-line').first()).toBeAttached()
   }
   await expect(page.locator('[data-split]:not(.is-split)')).toHaveCount(0)
-  const clips = await page.evaluate(() => [...document.querySelectorAll('#hero-title .sp-line-mask')].map(e => getComputedStyle(e).overflowX))
+  const clips = await page.evaluate(() => [...document.querySelectorAll('#craft-title .sp-line-mask')].map(e => getComputedStyle(e).overflowX))
   expect(clips.length).toBeGreaterThan(0)
   expect(clips.every(c => c === 'clip')).toBe(true)
   await expect(page.locator('#hero-title span').first()).toHaveCSS('visibility', 'visible')
