@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { SCENTS } from './src/lib/scents.js';
 import { pagePaths, pageShare } from './src/lib/share.js';
 
 const introLogo = readFileSync(new URL('./public/assets/lockup-stacked-ink.svg', import.meta.url), 'utf8');
@@ -59,7 +60,11 @@ function localizedPages() {
         const url = new URL(req.url, 'http://localhost');
         if (url.pathname === '/' && url.searchParams.get('lang') === 'ar') req.url = '/ar.html' + url.search;
         const path = url.pathname.replace(/\/$/, '');
-        if (pagePaths.includes(path)) req.url = path + '-' + (url.searchParams.get('lang') === 'ar' ? 'ar' : 'en') + '.html' + url.search;
+        if (pagePaths.includes(path)) {
+          const number = path === '/delivery' && SCENTS.find(scent => scent.num === url.searchParams.get('scent'))?.num;
+          const lang = url.searchParams.get('lang') === 'ar' ? 'ar' : 'en';
+          req.url = path + (number ? '-' + number : '') + '-' + lang + '.html' + url.search;
+        }
         next();
       });
     },

@@ -336,3 +336,57 @@ test('the hero photograph keeps its framing when the first scroll activates moti
     }
   }
 });
+
+for (const lang of ['en', 'ar']) {
+  for (const mode of ['disabled', 'delayed']) {
+    test(`Collection and Delivery render in ${lang} with JavaScript ${mode}`, async () => {
+      await withPage({ ...slowMobile, javaScriptEnabled: mode !== 'disabled', reducedMotion: 'reduce' }, async page => {
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+        const slugs = ['abnous', 'asal', 'zahr', 'nahra'];
+        for (const number of ['collection', '01', '02', '03', '04', '', 'invalid']) {
+          let release;
+          const gate = new Promise(resolve => { release = resolve; });
+          const hold = async route => { await gate; await route.continue(); };
+          if (mode === 'delayed') await page.route('**/assets/hydrate-*.js', hold);
+          const collection = number === 'collection';
+          const path = collection ? '/scents' : '/delivery';
+          try {
+            await page.goto(new URL(path + '?lang=' + lang + (collection || !number ? '' : '&scent=' + number), url).href, { waitUntil: 'domcontentloaded' });
+            const heading = page.locator('main h1');
+            assert.ok(await heading.isVisible());
+            assert.equal(await page.locator('html').getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr');
+            if (collection) {
+              assert.deepEqual(await page.locator('.card a.link-u').evaluateAll(links => links.map(a => a.getAttribute('href'))), slugs.map(s => '/scents/' + s + '?lang=' + lang));
+              const images = page.locator('.card img');
+              assert.deepEqual(await images.evaluateAll(imgs => imgs.map(img => img.loading)), ['eager', 'lazy', 'lazy', 'lazy']);
+              assert.equal(await images.first().getAttribute('fetchpriority'), 'high');
+            } else {
+              assert.equal(await page.locator('.delivery-terms h2').count(), 2);
+              const slug = slugs[Number(number) - 1];
+              const back = page.locator('.delivery-bottle a');
+              assert.equal(await back.count(), slug ? 1 : 0);
+              if (slug) assert.equal(await back.getAttribute('href'), '/scents/' + slug + '?lang=' + lang);
+              assert.ok((await page.locator('.delivery-bottle img').getAttribute('src')).includes(slug ? 'scent-' + number : 'hero-collection'));
+            }
+            if (mode === 'delayed') {
+              await heading.evaluate(el => { window.staticJourneyHeading = el; });
+              release();
+              await page.locator('.menu-toggle').click({ trial: true });
+              // Wait for React to attach the menu handler before testing its effect.
+              await page.waitForFunction(() => !window.takeNahraLanguageChoice);
+              await page.locator('.menu-toggle').click();
+              await page.waitForSelector('.menu-toggle[aria-expanded=true]');
+              assert.ok(await heading.evaluate(el => window.staticJourneyHeading === el));
+            }
+          } finally {
+            release();
+            if (mode === 'delayed') await page.unroute('**/assets/hydrate-*.js', hold);
+          }
+        }
+        assert.deepEqual(errors, []);
+      });
+    });
+  }
+}

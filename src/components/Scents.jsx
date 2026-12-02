@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SCENTS, WA } from '../content.js';
 import { scentPath } from '../lib/scents.js';
 import Picture from './Picture.jsx';
@@ -10,7 +10,7 @@ export default function Scents({ t, ar, arrow, narrow, standalone = false }) {
   const [active, setActive] = useState(0);
   const count = SCENTS.length;
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const row = rowRef.current;
     row.scrollLeft = 0;
     setActive(0);
@@ -54,13 +54,14 @@ export default function Scents({ t, ar, arrow, narrow, standalone = false }) {
         </div>}
       </div>
       <div ref={rowRef} id="scent-row" data-river="row" className="scent-row">
-        {SCENTS.map(sc => {
+        {SCENTS.map((sc, index) => {
           const c = ar ? sc.arT : sc.en;
           const alt = ar ? `زجاجة ${sc.ar} رقم ${sc.num}، ٥٠ مل، على حجر جيري` : `No. ${sc.num} ${sc.name}, 50 ml bottle on a limestone slab`;
           return (
             <article id={standalone ? `scent-${sc.num}` : undefined} key={sc.num} data-river="card" data-reveal className="card">
               <div className="card__media">
-                <Picture name={`scent-${sc.num}`} sizes="auto, (max-width: 819px) 88vw, 23vw" alt={alt} loading="lazy" />
+                <Picture name={`scent-${sc.num}`} sizes={standalone ? '(max-width: 819px) 33.5vw, 23vw' : 'auto, (max-width: 819px) 88vw, 23vw'} alt={alt}
+                  loading={standalone && index === 0 ? 'eager' : 'lazy'} fetchpriority={standalone && index === 0 ? 'high' : undefined} />
                 <svg className="card__arch" aria-hidden="true" viewBox="0 0 300 400" preserveAspectRatio="none">
                   <path d="M0.75 400 L0.75 150 A149.25 149.25 0 0 1 299.25 150 L299.25 400 Z" fill="none" stroke="#9A6B2F" strokeWidth="1" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray="1 1" />
                 </svg>

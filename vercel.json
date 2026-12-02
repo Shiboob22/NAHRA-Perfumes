@@ -32,6 +32,114 @@
     },
     {
       "src": "^/delivery/?$",
+      "dest": "/delivery-01-ar.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "scent",
+          "value": "01"
+        },
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ar"
+        }
+      ]
+    },
+    {
+      "src": "^/delivery/?$",
+      "dest": "/delivery-01-en.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "scent",
+          "value": "01"
+        }
+      ]
+    },
+    {
+      "src": "^/delivery/?$",
+      "dest": "/delivery-02-ar.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "scent",
+          "value": "02"
+        },
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ar"
+        }
+      ]
+    },
+    {
+      "src": "^/delivery/?$",
+      "dest": "/delivery-02-en.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "scent",
+          "value": "02"
+        }
+      ]
+    },
+    {
+      "src": "^/delivery/?$",
+      "dest": "/delivery-03-ar.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "scent",
+          "value": "03"
+        },
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ar"
+        }
+      ]
+    },
+    {
+      "src": "^/delivery/?$",
+      "dest": "/delivery-03-en.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "scent",
+          "value": "03"
+        }
+      ]
+    },
+    {
+      "src": "^/delivery/?$",
+      "dest": "/delivery-04-ar.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "scent",
+          "value": "04"
+        },
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ar"
+        }
+      ]
+    },
+    {
+      "src": "^/delivery/?$",
+      "dest": "/delivery-04-en.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "scent",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "src": "^/delivery/?$",
       "dest": "/delivery-ar.html",
       "has": [
         {

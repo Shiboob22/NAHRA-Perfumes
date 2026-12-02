@@ -37,8 +37,7 @@ function Product({ t, ar, link, scent }) {
   </article>;
 }
 
-function Delivery({ t, ar, link }) {
-  const selected = SCENTS.find(scent => scent.num === new URLSearchParams(location.search).get('scent'));
+function Delivery({ t, ar, link, selected }) {
   const message = selected ? t.order.msgOne(selected.num, ar ? selected.ar : selected.name) : t.order.msg;
   return <section className="delivery-page">
     <h1 className="display">{t.order.infoTitle}</h1>
@@ -57,12 +56,12 @@ function Delivery({ t, ar, link }) {
   </section>;
 }
 
-export default function Journey({ path, initialLang, requestedLang }) {
+export default function Journey({ path, initialLang, requestedLang, scentNumber }) {
   const [lang, setLang, fadeRef] = useLang(initialLang, requestedLang);
   const ar = lang === 'ar', t = S[lang];
   const { narrow } = useBreakpoints();
   const scent = SCENTS.find(item => scentPath(item) === path);
-  const selected = scent || SCENTS.find(item => item.num === new URLSearchParams(location.search).get('scent'));
+  const selected = scent || SCENTS.find(item => item.num === scentNumber);
   const link = route => route + '?lang=' + lang;
   return <div className="root journey" lang={lang} dir={ar ? 'rtl' : 'ltr'} ref={fadeRef}>
     <a className="skip" href="#main">{t.skip}</a>
@@ -70,7 +69,7 @@ export default function Journey({ path, initialLang, requestedLang }) {
     <main id="main">
       {path === '/scents' && <Scents standalone t={t} ar={ar} arrow={ar ? '←' : '→'} narrow={false} />}
       {scent && <Product scent={scent} t={t} ar={ar} link={link} />}
-      {path === '/delivery' && <Delivery t={t} ar={ar} link={link} />}
+      {path === '/delivery' && <Delivery selected={selected} t={t} ar={ar} link={link} />}
     </main>
     <Footer t={t} collectionHref={link('/scents')} />
   </div>;
