@@ -72,21 +72,8 @@ export function useSmoothScroll() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    const onAnchor = e => {
-      const a = e.target.closest?.('a[href^="#"]');
-      const href = a?.getAttribute('href');
-      if (!href || href.length < 2) return;
-      const target = document.querySelector(href);
-      if (!target) return;
-      e.preventDefault();
-      lenis.scrollTo(target, { offset: -24 });
-      // move focus too, so the skip link and nav work for keyboard / screen-reader users
-      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-      target.focus({ preventScroll: true });
-    };
-    document.addEventListener('click', onAnchor);
+    // Native fragment navigation preserves the URL, focus, and browser history.
     return () => {
-      document.removeEventListener('click', onAnchor);
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisInstance = null;
@@ -112,7 +99,7 @@ function splitEl(el, lang, animate) {
 let heroImgPlayed = false; // the image wipe runs once per page load, not on language switch
 
 /** Hero entrance: waits for the intro; image wipes in (once), headline rises out of its mask, then sub / CTAs. */
-export function useHeroIntro(rootRef, lang) {
+export function useHeroIntro(rootRef, lang, heroMode) {
   useLayoutEffect(() => {
     if (prefersReduced()) return;
     const hero = rootRef.current?.querySelector('#top');
@@ -142,7 +129,7 @@ export function useHeroIntro(rootRef, lang) {
       }, hero);
     });
     return () => { dead = true; ctx?.revert(); };
-  }, [rootRef, lang]);
+  }, [rootRef, lang, heroMode]);
 }
 
 /**

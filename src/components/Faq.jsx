@@ -2,12 +2,9 @@ const FATWA = 'https://www.dar-alifta.org/ar/fatwa/details/11368/';
 
 export default function Faq({ t, arrow }) {
   return (
-    <section id="faq" data-river="faq" aria-labelledby="faq-title" style={{ padding: '16vh 6vw', display: 'flex', flexWrap: 'wrap', gap: '6vh 6vw', scrollMarginTop: 72 }}>
-      <div style={{ flex: '1 1 280px' }}>
-        <div data-reveal className="kicker" style={{ marginBottom: 24 }}><span style={{ color: 'var(--stone)' }}>{t.faq.kicker}</span></div>
-        <h2 key={t.faq.title} id="faq-title" data-split="lines" className="display" style={{ fontSize: 'calc(clamp(2.5rem, 5vw, 4.5rem) * var(--fs))' }}>{t.faq.title}</h2>
-      </div>
-      <div data-reveal style={{ flex: '2 1 520px', minWidth: 0, borderBottom: '1px solid var(--line)' }}>
+    <section id="faq" data-river="faq" aria-labelledby="faq-title" className="faq">
+      <h2 key={t.faq.title} id="faq-title" data-split="lines" className="display">{t.faq.title}</h2>
+      <div className="faq__items">
         {t.faq.items.map((f, i) => (
           <details key={i} style={{ borderTop: '1px solid var(--line)' }}>
             <summary style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, minHeight: 80, paddingBlock: 18, cursor: 'pointer', fontFamily: 'var(--fd)', fontWeight: 400, fontSize: 'calc(clamp(1.25rem, 2vw, 1.6rem) * var(--fs))', lineHeight: 1.3 }}>

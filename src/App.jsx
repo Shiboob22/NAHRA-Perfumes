@@ -8,7 +8,7 @@ import Intro from './components/Intro.jsx';
 import River from './components/River.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
-import Scents from './components/Scents.jsx';
+import DuskCollection from './components/DuskCollection.jsx';
 import House from './components/House.jsx';
 import Story from './components/Story.jsx';
 import Craft from './components/Craft.jsx';
@@ -18,7 +18,7 @@ import Footer from './components/Footer.jsx';
 
 const safeSession = () => { try { return window.sessionStorage; } catch { return null; } };
 // Module scope on purpose: shouldPlayIntro writes storage, so it must run exactly once (StrictMode-safe).
-const PLAY_INTRO = typeof window !== 'undefined' && shouldPlayIntro({ reduced: prefersReduced(), storage: safeSession() });
+const PLAY_INTRO = typeof window !== 'undefined' && window.location.pathname === '/' && shouldPlayIntro({ reduced: prefersReduced(), storage: safeSession() });
 if (!PLAY_INTRO) skipIntro();
 
 export default function App() {
@@ -30,11 +30,12 @@ export default function App() {
   const layoutKey = `${lang}|${narrow}|${heroMode}`;
 
   useSmoothScroll();
-  useHeroIntro(rootRef, lang);
+  useHeroIntro(rootRef, lang, heroMode);
   useScrollMotion(rootRef, layoutKey, lang);
 
   const t = S[lang], ar = lang === 'ar';
-  const ctx = { t, lang, ar, narrow, dir: ar ? 'rtl' : 'ltr', arrow: ar ? '←' : '→', waMain: WA + encodeURIComponent(t.order.msg) };
+  const orderTitle = WA ? t.nav.order : t.order.infoTitle;
+  const ctx = { orderTitle, t, lang, ar, narrow, dir: ar ? 'rtl' : 'ltr', arrow: ar ? '←' : '→', waMain: WA && WA + encodeURIComponent(t.order.msg) };
 
   return (
     <div ref={rootRef} className="root" dir={ctx.dir} lang={lang}>
@@ -45,7 +46,7 @@ export default function App() {
         <Header {...ctx} setLang={setLang} />
         <main id="main">
           <Hero {...ctx} mode={heroMode} />
-          <Scents {...ctx} />
+          <DuskCollection {...ctx} />
           <House {...ctx} />
           <Story {...ctx} />
           <Craft {...ctx} />

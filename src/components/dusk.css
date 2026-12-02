@@ -1,0 +1,48 @@
+.dusk { position: relative; }
+.dusk__heading, .dusk__scene, .dusk__details { position: relative; z-index: 2; }
+.dusk__heading { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.dusk__heading h2 { font-size:calc(clamp(2.5rem,5vw,4.5rem) * var(--fs)); }
+.dusk__heading p, .dusk__price { color:var(--stone); font-size:calc(14px * var(--fs)); }
+.dusk__scene { --bottle:clamp(140px,19vw,275px); overflow:hidden; isolation:isolate; background:#d6b093; }
+.dusk__shore { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); position:relative; padding-inline:4%; background:#dbc4ac url('/assets/cairo-light-shore.webp') center bottom / cover no-repeat; }
+.dusk__choice { position:relative; min-width:0; height:calc(var(--bottle) + 38px); padding:0; border:none; background:transparent; color:#221912; cursor:pointer; font:inherit; }
+.dusk__choice:focus-visible { outline:2px solid var(--brass); outline-offset:-4px; }
+.dusk__name { position:absolute; inset-block-start:10px; inset-inline:0; width:fit-content; margin-inline:auto; white-space:nowrap; color:var(--ink); font:500 clamp(13px,1.4vw,21px)/1.5 var(--fd); }
+.dusk__name small { font-size:.7em; }
+.dusk__choice { text-decoration:none; }
+.dusk__bottle, .dusk__mirror img { position:absolute; width:var(--bottle); max-width:none; height:var(--bottle); left:50%; pointer-events:none; }
+.dusk__bottle { bottom:calc(var(--bottle) * -.073); transform:translateX(-50%); }
+.dusk__water { height:calc(var(--bottle) * .56); position:relative; overflow:hidden; border-top:1px solid #ca995f; background:linear-gradient(#a28b79,#887971 55%,#696361); }
+.dusk__texture { position:absolute; inset:0; opacity:0; background-position:center; background-size:cover; mask-image:radial-gradient(ellipse at 50% 45%, #000, transparent 70%); transition:opacity .55s ease; }
+.dusk__mirror[data-active=true] .dusk__texture { opacity:.18; }
+.dusk__mirrors { position:absolute; inset:0 4%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.dusk__mirror { position:relative; }
+.dusk__mirror img { transform:translateX(-50%) scaleY(-.64); top:calc(var(--bottle) * -.227); opacity:.20; filter:blur(.45px); mask-image:linear-gradient(to top,#000 20%,#0009 62%,transparent 96%),repeating-linear-gradient(to top,#000 0 4px,#0009 5px,#000 7px); mask-composite:intersect; transition:opacity .45s ease; }
+.dusk__mirror[data-active=true] img { opacity:.94; }
+.dusk__ripple { position:absolute; left:50%; top:6%; width:40%; height:18%; border:1px solid #ffedc8; border-radius:50%; opacity:0; animation:dusk-ripple 1.6s ease-out; }
+@keyframes dusk-ripple { from { transform:translate(-50%,-50%) scale(.15); opacity:.8; } to { transform:translate(-50%,-50%) scale(1.9); opacity:0; } }
+.dusk__details { display:flex; align-items:center; gap:clamp(24px,4vw,60px); padding:18px 0; border-bottom:1px solid var(--line); }
+.dusk__details h3 { margin:0; font:400 clamp(24px,3vw,40px)/1.3 var(--fd); }
+.dusk__details h3 bdi { color:var(--brass); font:400 .52em Georgia,serif; }
+.dusk__details p { margin:5px 0 0; line-height:var(--lh); }
+.dusk__price { display:block; margin-block-start:6px; }
+.dusk__discover { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 18px; background:#362b22; color:#fff6e8; text-decoration:none; font-weight:600; }
+.dusk__discover:focus-visible { outline:2px solid var(--brass); outline-offset:3px; }
+@media (hover:hover) {
+ .dusk__choice:hover .dusk__name { text-decoration:underline; text-underline-offset:.22em; }
+ .dusk__discover:hover { background:#514032; }
+}
+.dusk .collection__delivery { margin-block-start:12px; }
+@media(max-width:650px) {
+ .dusk__heading { display:block; margin-bottom:12px; }
+ .dusk__heading p { margin:6px 0; }
+ .dusk__scene { --bottle:clamp(122px,35vw,195px); margin-inline:-6vw; }
+ .dusk__shore { padding-inline:1%; }
+ .dusk__mirrors { inset-inline:1%; }
+ .dusk__choice { height:calc(var(--bottle) + 40px); }
+ .dusk__details { flex-direction:column; align-items:flex-start; gap:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .dusk__texture, .dusk__mirror img { transition:none; }
+ .dusk__ripple { animation:none; }
+}
