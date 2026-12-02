@@ -8,7 +8,7 @@ import { samplePath, progressAtY } from '../lib/river-geometry.js';
  * Turns paper-coloured inside #craft via a clipPath. Mirrors for RTL.
  */
 export default function River({ rootRef, contentRef, lang, refreshRef }) {
-  const svgRef = useRef(null), pathRef = useRef(null), clipRef = useRef(null), washRef = useRef(null);
+  const svgRef = useRef(null), pathRef = useRef(null), clipRef = useRef(null);
 
   useEffect(() => {
     const reduced = prefersReduced();
@@ -16,6 +16,8 @@ export default function River({ rootRef, contentRef, lang, refreshRef }) {
     const svg = svgRef.current, path = pathRef.current, clip = clipRef.current;
     let previous, progress, rootTop, viewportHeight, scrollLimit;
     let rebuildFrame = 0, scrollFrame = 0, disposed = false;
+
+    let drawn = 0, lastFrameTime = 0;
 
     function build() {
       const rr = root.getBoundingClientRect(), W = root.clientWidth, H = content.offsetHeight;
@@ -73,15 +75,24 @@ export default function River({ rootRef, contentRef, lang, refreshRef }) {
           p(xS + s * vw, (st.t + qt.b) / 2, Dn);
           p(xS, qt.b, Dn);
         }
+        const bend = s * Math.min(22, vw * 1.4);
         const cr = q('craft');
         if (cr) {
           p(xS, cr.t, Dn);
+          p(xS - bend, cr.t + cr.h * 0.3, Dn);
+          p(xS + bend, cr.t + cr.h * 0.72, Dn);
           p(xS, cr.b, Dn);
         }
         const fq = q('faq');
-        if (fq) p(xS, fq.b, Dn);
+        if (fq) {
+          p(xS - bend, fq.cy, Dn);
+          p(xS + bend, fq.b, Dn);
+        }
         const order = q('order');
-        if (order) p(xS, order.b, Dn);
+        if (order) {
+          p(xS - bend, order.cy, Dn);
+          p(xS, order.b, Dn);
+        }
       const ft = q('footer'), lk = q('lockup');
       let tail = [];
       if (ft && lk && lk.w) {
@@ -141,18 +152,33 @@ export default function River({ rootRef, contentRef, lang, refreshRef }) {
       refreshRef.current?.();
     }
 
+    function targetProgress() {
+      if (reduced || window.scrollY >= scrollLimit - 4) return 1;
+      return progressAtY(progress, window.scrollY - rootTop + viewportHeight * 0.68);
+    }
+
+    function paint(value) {
+      drawn = value;
+      path.setAttribute('stroke-dashoffset', (1 - value).toFixed(5));
+    }
+
+    // A new layout or restored scroll position should already have the right length.
     function update() {
-      if (reduced) {
-        path.setAttribute('stroke-dashoffset', '0');
+      paint(targetProgress());
+    }
+
+    function flow(time) {
+      scrollFrame = 0;
+      const target = targetProgress();
+      const delta = target - drawn;
+      if (Math.abs(delta) * progress.length < 0.5) {
+        paint(target);
         return;
       }
-      const y = window.scrollY;
-      const visible = y >= scrollLimit - 4
-        ? 1
-        : progressAtY(progress, y - rootTop + viewportHeight * 0.68);
-      path.setAttribute('stroke-dashoffset', (1 - visible).toFixed(4));
-      const x = 12 + 76 * Math.min(1, y / Math.max(1, scrollLimit));
-      washRef.current.style.background = `radial-gradient(ellipse 70% 65% at ${x.toFixed(1)}% 35%, #FAF7F2 0%, #FAF7F2 30%, #F2EDE4 100%)`;
+      const elapsed = Math.max(1, time - lastFrameTime);
+      lastFrameTime = time;
+      paint(drawn + delta * (1 - Math.exp(-elapsed / 95)));
+      scrollFrame = requestAnimationFrame(flow);
     }
 
     const rebuild = () => {
@@ -164,10 +190,8 @@ export default function River({ rootRef, contentRef, lang, refreshRef }) {
     };
     const tick = () => {
       if (scrollFrame || !previous) return;
-      scrollFrame = requestAnimationFrame(() => {
-        scrollFrame = 0;
-        update();
-      });
+      lastFrameTime = performance.now();
+      scrollFrame = requestAnimationFrame(flow);
     };
     const onToggle = event => { if (event.target.tagName === 'DETAILS') rebuild(); };
     const observer = new ResizeObserver(rebuild);
@@ -194,7 +218,7 @@ export default function River({ rootRef, contentRef, lang, refreshRef }) {
 
   return (
     <>
-      <div ref={washRef} data-river-wash aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: -1, pointerEvents: 'none', background: 'radial-gradient(ellipse 70% 65% at 12% 35%, #FAF7F2 0%, #FAF7F2 30%, #F2EDE4 100%)' }} />
+      <div data-river-wash aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: -1, pointerEvents: 'none', background: 'radial-gradient(ellipse 70% 65% at 12% 35%, #FAF7F2 0%, #FAF7F2 30%, #F2EDE4 100%)' }} />
       <svg ref={svgRef} aria-hidden="true" width="1" height="1" style={{ position: 'absolute', top: 0, left: 0, zIndex: 1, pointerEvents: 'none', overflow: 'visible' }}>
         <defs>
           <path ref={pathRef} id="nahra-river" fill="none" pathLength="1" strokeDasharray="1 1" strokeDashoffset="1" strokeLinecap="round" strokeLinejoin="round" />
