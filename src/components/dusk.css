@@ -12,13 +12,13 @@
 .dusk__choice { text-decoration:none; }
 .dusk__bottle, .dusk__mirror img { position:absolute; width:var(--bottle); max-width:none; height:var(--bottle); left:50%; pointer-events:none; }
 .dusk__bottle { bottom:calc(var(--bottle) * -.073); transform:translateX(-50%); }
-.dusk__water { height:calc(var(--bottle) * .56); position:relative; overflow:hidden; border-top:1px solid #ca995f; background:linear-gradient(#a28b79,#887971 55%,#696361); }
+.dusk__water { height:calc(var(--bottle) * .56); position:relative; overflow:hidden; background:#b79f83; }
 .dusk__texture { position:absolute; inset:0; opacity:0; background-position:center; background-size:cover; mask-image:radial-gradient(ellipse at 50% 45%, #000, transparent 70%); transition:opacity .55s ease; }
 .dusk__mirror[data-active=true] .dusk__texture { opacity:.18; }
 .dusk__mirrors { position:absolute; inset:0 4%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
 .dusk__mirror { position:relative; }
-.dusk__mirror img { transform:translateX(-50%) scaleY(-.64); top:calc(var(--bottle) * -.227); opacity:.20; filter:blur(.45px); mask-image:linear-gradient(to top,#000 20%,#0009 62%,transparent 96%),repeating-linear-gradient(to top,#000 0 4px,#0009 5px,#000 7px); mask-composite:intersect; transition:opacity .45s ease; }
-.dusk__mirror[data-active=true] img { opacity:.94; }
+.dusk__mirror img { transform:translateX(-50%) scaleY(-.64); top:calc(var(--bottle) * -.227); opacity:.20; filter:blur(.7px); mask-image:linear-gradient(to top,#000 14%,#0008 44%,transparent 82%),repeating-linear-gradient(to top,#000 0 2px,#0004 3px,#000b 4px,#000 7px); mask-composite:intersect; transition:opacity .45s ease; }
+.dusk__mirror[data-active=true] img { opacity:.76; }
 .dusk__ripple { position:absolute; left:50%; top:6%; width:40%; height:18%; border:1px solid #ffedc8; border-radius:50%; opacity:0; animation:dusk-ripple 1.6s ease-out; }
 @keyframes dusk-ripple { from { transform:translate(-50%,-50%) scale(.15); opacity:.8; } to { transform:translate(-50%,-50%) scale(1.9); opacity:0; } }
 .dusk__details { display:flex; align-items:center; gap:clamp(24px,4vw,60px); padding:18px 0; border-bottom:1px solid var(--line); }
@@ -48,3 +48,16 @@
 }
 
 .dusk__scene[data-nearby=true] .dusk__shore { background-image:url('/assets/cairo-light-shore.webp'); }
+.dusk__scene[data-nearby=true] .dusk__water {
+  background:linear-gradient(180deg,#dcb58e 0%,#c7a88485 17%,#98877566 100%),url('/assets/cairo-river-surface.webp') center / cover;
+}
+.dusk__mirror::before {
+  content:""; position:absolute; top:-2px; left:50%; width:calc(var(--bottle) * .36); height:5px;
+  transform:translateX(-50%); background:radial-gradient(ellipse,#43322099,transparent 72%);
+}
+.dusk__descriptors { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:0 4%; text-align:center; background:var(--sand); color:var(--ink); font:400 clamp(.85rem,1.4vw,1.2rem)/1.45 var(--fd); }
+@media(max-width:650px) { .dusk__descriptors { padding-inline:1%; } }
+
+.dusk__descriptors button { min-height:44px; padding:4px 2px; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer; }
+.dusk__descriptors button[aria-pressed=true] { text-decoration:underline; text-underline-offset:.3em; }
+.dusk__descriptors button:focus-visible { outline:2px solid var(--brass); outline-offset:-3px; }

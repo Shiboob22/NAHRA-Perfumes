@@ -1,4 +1,5 @@
 import { SCENTS, WA } from '../content.js';
+import { scentPath } from '../lib/scents.js';
 import Picture from './Picture.jsx';
 
 export default function House({ t, ar, dir, arrow }) {
@@ -15,6 +16,7 @@ export default function House({ t, ar, dir, arrow }) {
           </h2>
           <p data-reveal className="house__scent">{t.house.line}</p>
           <p data-reveal className="label house__size">{t.house.size}</p>
+          <a className="link-u link-u--light" href={scentPath(sc) + '?lang=' + (ar ? 'ar' : 'en')}>{ar ? 'اكتشف نهرة' : 'Discover No. 04'} <span aria-hidden="true">{arrow}</span></a>
           {WA && <a data-reveal className="link-u link-u--light" href={wa} target="_blank" rel="noopener" aria-label={t.order.label(sc.num, sc.name)}>{t.four.order} <span aria-hidden="true">{arrow}</span></a>}
         </div>
         <div className="house__portrait">

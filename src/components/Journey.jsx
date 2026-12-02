@@ -8,22 +8,30 @@ import Picture from './Picture.jsx';
 import ScentGallery from './ScentGallery.jsx';
 import Scents from './Scents.jsx';
 
-function Product({ t, ar, link, scent }) {
+function ScentLead({ t, ar, link, scent }) {
   const copy = ar ? scent.arT : scent.en;
-  return <article className="product-page">
-    <div className="product-lead">
-      <div className="product-copy">
-        <a className="journey-back" href={link('/scents') + '#scent-' + scent.num}>{ar ? '→' : '←'} {t.four.title}</a>
-        <p className="kicker">{scent.house ? t.house.kicker : t.four.title}</p>
-        <h1 className="display"><small dir="ltr">{scent.num}</small> {ar ? scent.ar : scent.name}</h1>
-        <p className="product-other" lang={ar ? 'en' : 'ar'}>{ar ? scent.name : scent.ar}</p>
-        <p className="product-impression">{scent.house ? t.house.line : copy.line}</p>
-        {!scent.house && <p className="product-notes">{copy.notes}</p>}
-        <p>{t.house.size} · {t.four.price}</p>
-        <a className="btn btn--solid" href={link('/delivery') + '&scent=' + scent.num}>{t.order.infoTitle} {ar ? '←' : '→'}</a>
-      </div>
-      <Picture className={scent.house ? undefined : 'collection-portrait'} name={scent.house ? 'feature-04' : 'scent-' + scent.num} sizes="(min-width: 820px) 54vw, 100vw" alt={scent.house ? t.house.alt : bottleAlt(scent, ar)} />
+  const base = '/assets/gallery/' + scent.slug + '-lead';
+  return <div className={'scent-lead scent-lead--' + scent.slug}>
+    <header className="scent-heading">
+      <a className="journey-back" href={link('/') + '#scents'}>{ar ? '→' : '←'} {t.four.title}</a>
+      {scent.house && <div className="kicker">{t.house.kicker}</div>}
+      <h1 className="display"><small dir="ltr">{scent.num}</small> {ar ? scent.ar : scent.name}</h1>
+      <p>{scent.house ? t.house.line : copy.line}</p>
+    </header>
+    <img className="scent-campaign" width="960" height="888" src={base + '-960.webp'}
+      srcSet={base + '-480.webp 480w, ' + base + '-960.webp 960w'}
+      sizes="(min-width:820px) 53vw, 100vw" alt={copy.campaignAlt} />
+    <div className="scent-purchase product-copy">
+      <p>{copy.notes}</p>
+      <p>{t.house.size} · {t.four.price}</p>
+      <a className="btn btn--solid" href={link('/delivery') + '&scent=' + scent.num}>{t.order.infoTitle} {ar ? '←' : '→'}</a>
     </div>
+  </div>;
+}
+
+function Product({ t, ar, link, scent }) {
+  return <article className="product-page">
+    <ScentLead t={t} ar={ar} link={link} scent={scent} />
     {scent.house && <figure className="house__macro"><Picture name="gallery-04-macro" sizes="88vw" alt={t.house.macroAlt} loading="lazy" /><figcaption className="label">{t.house.macro}</figcaption></figure>}
     <ScentGallery scent={scent} ar={ar} />
   </article>;
@@ -43,7 +51,7 @@ function Delivery({ t, ar, link }) {
       <div className="delivery-terms">
         <h2>{ar ? 'التوصيل' : 'Delivery'}</h2><p>{t.order.delivery}</p>
         <h2>{ar ? 'طريقة الدفع' : 'Payment'}</h2><p>{t.order.pay}</p>
-        {WA ? <a className="btn btn--solid" href={WA + encodeURIComponent(message)}>{t.order.wa}</a> : <p className="availability">{t.order.availability}</p>}
+        {WA ? <a className="btn btn--solid" href={WA + encodeURIComponent(message)}>{t.order.wa}</a> : <div className="availability"><p>{t.order.availability}</p><a className="link-u" href={link('/scents')}>{t.hero.discover} {ar ? '←' : '→'}</a></div>}
       </div>
     </div>
   </section>;

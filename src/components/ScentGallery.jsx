@@ -60,23 +60,18 @@ const stories = {
 export default function ScentGallery({ scent, ar }) {
   const story = stories[scent.slug][ar ? 'ar' : 'en'];
   const bottle = ar ? 'زجاجة ' + scent.ar : scent.name + ' bottle';
-  return <section className="scent-gallery" aria-labelledby="gallery-title">
+  const base = '/assets/gallery/' + scent.slug + '-bottle';
+  return <section className="scent-gallery bottle-gallery" aria-labelledby="gallery-title">
     <div className="scent-gallery__intro">
       <h2 className="display" id="gallery-title">{story.title}</h2>
       <p>{story.body}</p>
     </div>
     <div className="scent-gallery__photos">
-      {['campaign', 'bottle'].map(view => {
-        const campaign = view === 'campaign';
-        const base = '/assets/gallery/' + scent.slug + '-' + view;
-        const alt = campaign ? bottle + ' ' + story.scene : bottle;
-        return <figure key={view}>
-          <img width="960" height={campaign ? 1200 : 960} src={base + '-960.webp'} srcSet={base + '-480.webp 480w, ' + base + '-960.webp 960w'}
-            sizes={campaign ? '(min-width: 820px) 48vw, 88vw' : '(min-width: 820px) 30vw, 72vw'}
-            loading="lazy" decoding="async" alt={alt} />
-          {campaign && <figcaption className="label">{story.caption}</figcaption>}
-        </figure>;
-      })}
+      <figure>
+        <img width="960" height="960" src={base + '-960.webp'}
+          srcSet={base + '-480.webp 480w, ' + base + '-960.webp 960w'}
+          sizes="(min-width: 820px) 42vw, 72vw" loading="lazy" decoding="async" alt={bottle} />
+      </figure>
     </div>
   </section>;
 }

@@ -34,7 +34,7 @@ const S = {
         { q: 'Can I pray wearing perfume with alcohol?', a: 'Egypt’s Dar al-Ifta has ruled that alcohol in perfume is permitted.', link: 'Read the fatwa' }
       ]
     },
-    order: { infoTitle: 'Delivery & payment', availability: 'We’ll add the WhatsApp ordering link here when orders open.', volume: '50 ml', wa: 'Order on WhatsApp', ig: 'Instagram · @{instagram}', delivery: 'Delivery across Egypt', pay: 'Payment: InstaPay', msg: 'Hello NAHRA, I’d like to order.', msgOne: (n, name) => `Hello NAHRA, I’d like to order No. ${n} ${name} (50 ml).`, label: (n, name) => `Order No. ${n} ${name} on WhatsApp` },
+    order: { infoTitle: 'Delivery & payment', availability: 'Ordering opens soon.', volume: '50 ml', wa: 'Order on WhatsApp', ig: 'Instagram · @{instagram}', delivery: 'Delivery across Egypt', pay: 'Payment: InstaPay', msg: 'Hello NAHRA, I’d like to order.', msgOne: (n, name) => `Hello NAHRA, I’d like to order No. ${n} ${name} (50 ml).`, label: (n, name) => `Order No. ${n} ${name} on WhatsApp` },
     foot: { made: 'Made in Cairo' }
   },
   ar: {
@@ -66,7 +66,7 @@ const S = {
         { q: 'هل يمكنني الصلاة وأنا أضع عطراً فيه كحول؟', a: 'أفتت دار الإفتاء المصرية بأن الكحول في العطر جائز.', link: 'اقرأ الفتوى' }
       ]
     },
-    order: { infoTitle: 'التوصيل والدفع', availability: 'سنضيف رابط الطلب عبر واتساب هنا عند فتح الطلبات.', volume: '٥٠ مل', wa: 'اطلب عبر واتساب', ig: 'إنستغرام · @{instagram}', delivery: 'توصيل لكل محافظات مصر', pay: 'الدفع عبر إنستاباي', msg: 'مرحباً نهرة، أريد أن أطلب.', msgOne: (n, name) => `مرحباً نهرة، أريد طلب رقم ${n} ${name} (٥٠ مل).`, label: (n, name) => `اطلب رقم ${n} ${name} عبر واتساب` },
+    order: { infoTitle: 'التوصيل والدفع', availability: 'نستقبل الطلبات قريبًا.', volume: '٥٠ مل', wa: 'اطلب عبر واتساب', ig: 'إنستغرام · @{instagram}', delivery: 'توصيل لكل محافظات مصر', pay: 'الدفع عبر إنستاباي', msg: 'مرحباً نهرة، أريد أن أطلب.', msgOne: (n, name) => `مرحباً نهرة، أريد طلب رقم ${n} ${name} (٥٠ مل).`, label: (n, name) => `اطلب رقم ${n} ${name} عبر واتساب` },
     foot: { made: 'صُنع في القاهرة' }
   }
 };

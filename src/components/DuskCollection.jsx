@@ -31,7 +31,7 @@ export default function DuskCollection({ t, ar, lang, arrow }) {
     <div className="dusk__scene" ref={scene} data-nearby={nearby}>
       <div className="dusk__shore" role="group" aria-labelledby="scents-title">
         {SCENTS.map((item, i) => <a key={item.num}
-          className="dusk__choice" href={scentPath(item) + '?lang=' + lang}
+          className="dusk__choice" aria-describedby={'note-' + item.slug} href={scentPath(item) + '?lang=' + lang}
           onPointerEnter={event => { if (event.pointerType === 'mouse') setSelected(i); }}
           onFocus={() => setSelected(i)}>
           <span className="dusk__name"><small dir="ltr">{item.num}</small> {ar ? item.ar : item.name}</span>
@@ -47,6 +47,12 @@ export default function DuskCollection({ t, ar, lang, arrow }) {
           </div>)}
         </div>
       </div>
+      <div className="dusk__descriptors">
+        {SCENTS.map((item, i) => <button type="button" key={item.slug}
+          id={'note-' + item.slug} aria-pressed={selected === i} aria-controls="scent-reflection"
+          aria-label={(ar ? item.ar : item.name) + ' · ' + (ar ? item.arT : item.en).descriptor}
+          onClick={() => setSelected(i)}>{(ar ? item.arT : item.en).descriptor}</button>)}
+      </div>
     </div>
     <div className="dusk__details" id="scent-reflection">
       <div aria-live="polite" aria-atomic="true">
@@ -58,6 +64,7 @@ export default function DuskCollection({ t, ar, lang, arrow }) {
           {ar ? 'اكتشف ' + scent.ar : 'Discover ' + scent.name} {arrow}
       </a>
     </div>
-    <a className="link-u collection__delivery" href="#order">{t.order.infoTitle} {arrow}</a>
+    <a className="link-u collection__delivery" href={'/delivery?lang=' + lang + '&scent=' + scent.num}>
+      {t.order.infoTitle} · {ar ? scent.ar : scent.name} <span aria-hidden="true">{arrow}</span></a>
   </section>;
 }
