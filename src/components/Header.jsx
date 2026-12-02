@@ -28,22 +28,22 @@ export default function Header({ t, ar, narrow, setLang, orderTitle, deliveryHre
     };
   }, [open, narrow]);
   return (
-    <header ref={headerRef} className="header">
+    <header dir="ltr" ref={headerRef} className="header">
       <a onClick={() => setOpen(false)} href={homeAnchor("top")} aria-label="NAHRA · نهرة" style={{ display: 'flex', alignItems: 'center', minHeight: 44 }}>
         <img src="/assets/lockup-h-ink.svg" alt="NAHRA · نهرة" width="83" height="30" style={{ height: 30, width: 'auto' }} />
       </a>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 2.6vw, 40px)' }}>
-        <button ref={toggleRef} type="button" className="nav-link menu-toggle"
+        <button dir={ar ? 'rtl' : 'ltr'} ref={toggleRef} type="button" className="nav-link menu-toggle"
           aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen(!open)}>
           {ar ? 'القائمة' : 'Menu'} <span aria-hidden="true">{open ? '−' : '+'}</span>
         </button>
         <nav id="site-nav" className="site-nav" data-open={open}
           aria-label={ar ? 'التنقل الرئيسي' : 'Primary'}
           onClick={() => setOpen(false)}>
-          <a className="nav-link" href={link("/scents")}>{t.nav.scents}</a>
-          <a className="nav-link" href={homeAnchor("story")}>{t.nav.story}</a>
-          <a className="nav-link" href={homeAnchor("craft")}>{t.nav.craft}</a>
-          <a className="nav-link" href={deliveryHref || link("/delivery")}>{orderTitle}</a>
+          <a dir={ar ? 'rtl' : 'ltr'} className="nav-link" href={link("/scents")}>{t.nav.scents}</a>
+          <a dir={ar ? 'rtl' : 'ltr'} className="nav-link" href={homeAnchor("story")}>{t.nav.story}</a>
+          <a dir={ar ? 'rtl' : 'ltr'} className="nav-link" href={homeAnchor("craft")}>{t.nav.craft}</a>
+          <a dir={ar ? 'rtl' : 'ltr'} className="nav-link" href={deliveryHref || link("/delivery")}>{orderTitle}</a>
         </nav>
         <div role="group" aria-label={ar ? 'اللغة' : 'Language'} dir="ltr" style={{ display: 'flex', alignItems: 'center' }}>
           <button type="button" lang="en" className="lang-btn" aria-pressed={!ar} onClick={() => setLang('en')} style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, fontWeight: 600, letterSpacing: '0.08em' }}>EN</button>

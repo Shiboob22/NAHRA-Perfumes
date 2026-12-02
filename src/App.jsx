@@ -16,6 +16,7 @@ import Footer from './components/Footer.jsx';
 
 export default function App({ initialLang = 'en', requestedLang }) {
   const rootRef = useRef(null), refreshMotionRef = useRef(null);
+  const contentRef = useRef(null);
   const Motion = useDeferredMotion();
   const [lang, setLang, fadeRef] = useLang(initialLang, requestedLang);
 
@@ -25,11 +26,11 @@ export default function App({ initialLang = 'en', requestedLang }) {
 
   return (
     <div ref={rootRef} className="root" dir={ctx.dir} lang={lang}>
-      <River rootRef={rootRef} contentRef={fadeRef} lang={lang} refreshRef={refreshMotionRef} />
-      <div ref={fadeRef} style={{ transition: 'opacity 200ms ease' }}>
+      <River rootRef={rootRef} contentRef={contentRef} lang={lang} refreshRef={refreshMotionRef} />
+      <div ref={contentRef}>
         <a href="#main" className="skip">{t.skip}</a>
         <Header {...ctx} setLang={setLang} />
-        <main id="main" tabIndex={-1}>
+        <main ref={fadeRef} style={{ transition: 'opacity 200ms ease' }} id="main" tabIndex={-1}>
           <Hero {...ctx} />
           <DuskCollection {...ctx} />
           <House {...ctx} />

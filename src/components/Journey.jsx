@@ -63,10 +63,10 @@ export default function Journey({ path, initialLang, requestedLang, scentNumber 
   const scent = SCENTS.find(item => scentPath(item) === path);
   const selected = scent || SCENTS.find(item => item.num === scentNumber);
   const link = route => route + '?lang=' + lang;
-  return <div className="root journey" lang={lang} dir={ar ? 'rtl' : 'ltr'} ref={fadeRef}>
+  return <div className="root journey" lang={lang} dir={ar ? 'rtl' : 'ltr'}>
     <a className="skip" href="#main">{t.skip}</a>
     <Header t={t} ar={ar} narrow={narrow} setLang={setLang} orderTitle={t.order.infoTitle} deliveryHref={link('/delivery') + (selected ? '&scent=' + selected.num : '')} />
-    <main id="main">
+    <main id="main" ref={fadeRef}>
       {path === '/scents' && <Scents standalone t={t} ar={ar} arrow={ar ? '←' : '→'} narrow={false} />}
       {scent && <Product scent={scent} t={t} ar={ar} link={link} />}
       {path === '/delivery' && <Delivery selected={selected} t={t} ar={ar} link={link} />}
