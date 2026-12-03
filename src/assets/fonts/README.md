@@ -13,3 +13,5 @@ Use FontTools 4.61.1 with Brotli 1.2.0 to instantiate and subset the listed file
 | `reem-kufi-arabic` | `reem-kufi-arabic-wght-normal` | `wght=400:600` |
 
 Run `fonttools varLib.instancer INPUT.woff2 AXES --output instance.woff2` followed by `pyftsubset instance.woff2 --layout-features='*' --flavor=woff2 --unicodes=RANGE --output-file=OUTPUT.woff2`. Use `*` for the Arabic source to keep the complete shaping repertoire. The Latin range is `U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+0300-036F,U+2000-206F,U+20AC,U+2190-2193,U+2212`.
+
+The `*-site.woff2` files are smaller subsets of the local Fraunces and Inter faces. Apply the same `pyftsubset` command to the local WOFF2 with the narrower range declared for the corresponding `*-site.woff2` in `styles.css`. Keep the broader faces available for characters outside that range.

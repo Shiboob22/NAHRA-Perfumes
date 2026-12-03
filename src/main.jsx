@@ -19,7 +19,9 @@ function activate() {
   });
 }
 
-if (!root.firstElementChild || window.scrollY > 0 || location.hash) {
+const navigation = performance.getEntriesByType('navigation')[0];
+const mightRestoreScroll = navigation?.type === 'reload' || navigation?.type === 'back_forward';
+if (!root.firstElementChild || location.hash || (mightRestoreScroll && window.scrollY > 0)) {
   activate();
 } else {
   for (const event of interactions) document.addEventListener(event, activate, { capture: true, once: true });

@@ -24,7 +24,8 @@ function localizedHtml(template, lang, origin, path = '/', fonts = {}) {
     template = template.replace(/<!-- homepage intro -->[\s\S]*?<!-- end homepage intro -->/, '');
   } else {
     template = template.replace('<!-- stacked NAHRA logo -->', () => introLogo);
-    const name = lang === 'ar' ? 'reem-kufi-arabic' : 'fraunces-latin';
+    metadata.push('<link rel="preload" as="image" type="image/avif" fetchpriority="high" media="(max-width: 639.98px)" href="/assets/hero/NAHRA_Hero_Web_9x16_Poster_v05.avif">');
+    const name = lang === 'ar' ? 'reem-kufi-arabic' : 'fraunces-latin-site';
     const href = Object.keys(fonts).find(file => file.startsWith('assets/' + name + '-') && !file.includes('italic') && file.endsWith('.woff2'));
     metadata.push(`<link rel="preload" as="font" type="font/woff2" crossorigin media="(max-width: 650px)" href="/${href || 'src/assets/fonts/' + name + '.woff2'}">`);
   }

@@ -48,7 +48,7 @@ export default function Header({ t, ar, narrow, setLang, orderTitle, deliveryHre
         <div role="group" aria-label={ar ? 'اللغة' : 'Language'} dir="ltr" style={{ display: 'flex', alignItems: 'center' }}>
           <button type="button" lang="en" className="lang-btn" aria-pressed={!ar} onClick={() => setLang('en')} style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, fontWeight: 600, letterSpacing: '0.08em' }}>EN</button>
           <span aria-hidden="true" style={{ color: 'var(--line)', fontSize: 13 }}>|</span>
-          <button type="button" lang="ar" className="lang-btn" aria-pressed={ar} onClick={() => setLang('ar')} style={{ fontFamily: "'Reem Kufi', sans-serif", fontSize: 15, fontWeight: 500 }}>عربي</button>
+          <button type="button" lang="ar" className="lang-btn" aria-pressed={ar} onClick={() => setLang('ar')} style={{ fontFamily: "'Reem Kufi Arabic', sans-serif", fontSize: 15, fontWeight: 500 }}>عربي</button>
         </div>
       </div>
     </header>

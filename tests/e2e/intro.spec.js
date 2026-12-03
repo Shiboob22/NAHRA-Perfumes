@@ -58,10 +58,10 @@ test('reduced motion never shows it', async ({ page }) => {
   await expect(overlay(page)).toHaveCount(0)
 })
 
-test('hero image loads under the intro', async ({ page }) => {
+test('hero poster loads under the intro', async ({ page }) => {
   await page.goto('/')
   await expect
-    .poll(() => page.evaluate(() => performance.getEntriesByType('resource').some((e) => e.name.includes('hero-collection'))), { timeout: 1000 })
+    .poll(() => page.evaluate(() => performance.getEntriesByType('resource').some((e) => /\/assets\/hero\/[^/]+_Poster_v\d+\.(avif|webp)$/.test(e.name))), { timeout: 1000 })
     .toBe(true)
 })
 
@@ -82,18 +82,32 @@ test('blocked session storage leaves the homepage usable', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveClass(/intro-active/)
 })
 
-test('scent taps give local feedback and open each selected bottle', async ({ page, isMobile }) => {
-  test.skip(!isMobile)
+test('the two-by-two phone collection opens each bottle in the chosen language', async ({ page }, testInfo) => {
+  test.skip(!['phone', 'iphone'].includes(testInfo.project.name))
   for (const lang of ['en', 'ar']) {
     for (const slug of ['abnous', 'asal', 'zahr', 'nahra']) {
       await page.goto('/?lang=' + lang + '#scents')
       const choice = page.locator('.dusk__choice[href*="/' + slug + '?"]')
-      const note = page.locator('#note-' + slug)
+      await expect(choice.locator('.dusk__card-notes')).toBeVisible()
       await expect(choice).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)')
-      await note.tap()
-      await expect(note).toHaveAttribute('aria-pressed', 'true')
-      await choice.tap()
+      const placements = await page.locator('.dusk__choice').evaluateAll(cards => cards.map(card => {
+        const { x, y } = card.getBoundingClientRect()
+        return [x, y]
+      }))
+      const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = placements
+      expect([x2, x3, y1, y3]).toEqual([x0, x1, y0, y2])
+      expect(y2).toBeGreaterThan(y0)
+      expect(lang === 'ar' ? x0 > x1 : x0 < x1).toBe(true)
+      await choice.click()
       await expect(page).toHaveURL(new RegExp('/scents/' + slug + '\\?lang=' + lang + '$'))
     }
   }
+})
+
+test('the desktop collection keeps its separate note selection', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop')
+  await page.goto('/?lang=en#scents')
+  await page.locator('#note-zahr').click()
+  await expect(page.locator('#note-zahr')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#scent-reflection h3')).toContainText('ZAHR')
 })

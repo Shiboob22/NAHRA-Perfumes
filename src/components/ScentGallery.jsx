@@ -60,17 +60,19 @@ const stories = {
 export default function ScentGallery({ scent, ar }) {
   const story = stories[scent.slug][ar ? 'ar' : 'en'];
   const bottle = ar ? 'زجاجة ' + scent.ar : scent.name + ' bottle';
-  const base = '/assets/gallery/' + scent.slug + '-bottle';
+  const labelDetail = scent.slug === 'zahr';
+  const base = '/assets/gallery/' + scent.slug + (labelDetail ? '-studio' : '-bottle');
   return <section className="scent-gallery bottle-gallery" aria-labelledby="gallery-title">
     <div className="scent-gallery__intro">
       <h2 className="display" id="gallery-title">{story.title}</h2>
       <p>{story.body}</p>
     </div>
     <div className="scent-gallery__photos">
-      <figure>
+      <figure className={labelDetail ? 'scent-label-frame' : undefined}>
         <img width="960" height="960" src={base + '-960.webp'}
           srcSet={base + '-480.webp 480w, ' + base + '-960.webp 960w'}
-          sizes="(min-width: 820px) 42vw, 72vw" loading="lazy" decoding="async" alt={bottle} />
+          sizes={labelDetail ? '(min-width: 820px) 82vw, 170vw' : '(min-width: 820px) 42vw, 72vw'}
+          loading="lazy" decoding="async" alt={labelDetail ? (ar ? 'تفاصيل ملصق عطر زهر على الزجاجة' : 'Detail of the ZAHR bottle label') : bottle} />
       </figure>
     </div>
   </section>;

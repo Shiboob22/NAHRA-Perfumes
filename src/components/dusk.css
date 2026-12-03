@@ -9,6 +9,7 @@
 .dusk__choice:focus-visible { outline:2px solid var(--brass); outline-offset:-4px; }
 .dusk__name { position:absolute; inset-block-start:10px; inset-inline:0; width:fit-content; margin-inline:auto; white-space:nowrap; color:var(--ink); font:500 clamp(13px,1.4vw,21px)/1.5 var(--fd); }
 .dusk__name small { font-size:.7em; }
+.dusk__card-notes { display:none; }
 .dusk__choice { text-decoration:none; }
 .dusk__bottle, .dusk__mirror img { position:absolute; width:var(--bottle); max-width:none; height:var(--bottle); left:50%; pointer-events:none; }
 .dusk__bottle { bottom:calc(var(--bottle) * -.073); transform:translateX(-50%); }
@@ -33,31 +34,22 @@
  .dusk__discover:hover { background:#514032; }
 }
 .dusk .collection__delivery { margin-block-start:12px; }
-@media(max-width:650px) {
- .dusk__heading { display:block; margin-bottom:12px; }
- .dusk__heading p { margin:6px 0; }
- .dusk__scene { --bottle:clamp(122px,35vw,195px); margin-inline:-6vw; }
- .dusk__shore { padding-inline:1%; }
- .dusk__mirrors { inset-inline:1%; }
- .dusk__choice { height:calc(var(--bottle) + 40px); }
- .dusk__details { flex-direction:column; align-items:flex-start; gap:12px; }
-}
 @media(prefers-reduced-motion:reduce) {
  .dusk__texture, .dusk__mirror img { transition:none; }
  .dusk__ripple { animation:none; }
 }
 
-.dusk__scene[data-nearby=true] .dusk__shore { background-image:url('/assets/cairo-light-shore.webp'); }
-.dusk__scene[data-nearby=true] .dusk__water {
-  background:linear-gradient(180deg,#dcb58e 0%,#c7a88485 17%,#98877566 100%),url('/assets/cairo-river-surface.webp') center / cover;
+@media (width > 650px) {
+  .dusk__scene[data-nearby=true] .dusk__shore { background-image:url('/assets/cairo-light-shore.webp'); }
+  .dusk__scene[data-nearby=true] .dusk__water {
+    background:linear-gradient(180deg,#dcb58e 0%,#c7a88485 17%,#98877566 100%),url('/assets/cairo-river-surface.webp') center / cover;
+  }
 }
 .dusk__mirror::before {
   content:""; position:absolute; top:-2px; left:50%; width:calc(var(--bottle) * .36); height:5px;
   transform:translateX(-50%); background:radial-gradient(ellipse,#43322099,transparent 72%);
 }
 .dusk__descriptors { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:0 4%; text-align:center; background:var(--sand); color:var(--ink); font:400 clamp(.85rem,1.4vw,1.2rem)/1.45 var(--fd); }
-@media(max-width:650px) { .dusk__descriptors { padding-inline:1%; } }
-
 .dusk__descriptors button { min-height:44px; padding:4px 2px; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer; }
 .dusk__descriptors button[aria-pressed=true] { text-decoration:underline; text-underline-offset:.3em; }
 .dusk__descriptors button:focus-visible { outline:2px solid var(--brass); outline-offset:-3px; }
@@ -66,4 +58,35 @@
 .dusk__choice:active .dusk__name, .dusk__descriptors button:active {
   text-decoration: underline;
   text-underline-offset: .22em;
+}
+
+@media (max-width:650px) {
+  .dusk__heading { display:block; margin-bottom:16px; }
+  .dusk__heading p { margin:6px 0; }
+  .dusk__scene { background:none; }
+  .dusk__shore { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:0; background:none; }
+  .dusk__choice {
+    display:flex; flex-direction:column; height:auto;
+    border:1px solid var(--line); background:#eee4d8;
+  }
+  .dusk__choice:nth-child(2) { background:#f2e6d4; }
+  .dusk__choice:nth-child(3) { background:#f1eee2; }
+  .dusk__choice:nth-child(4) { background:#efe1d2; }
+  .dusk__choice:active { background:var(--sand); }
+  .dusk__name {
+    position:static; width:auto; margin:0; padding-inline:12px;
+    font-size:calc(clamp(1.1rem,4.6vw,1.6rem) * var(--fs));
+    line-height:1.3; white-space:normal;
+  }
+  .dusk__name small { color:var(--brass); margin-inline-end:2px; }
+  .dusk__bottle {
+    order:-1; position:static; width:100%; height:auto; aspect-ratio:1;
+    transform:none;
+  }
+  .dusk__card-notes {
+    display:block; padding:4px 12px 12px; color:var(--stone);
+    font-size:calc(.8125rem * var(--fs)); line-height:1.45;
+  }
+  .dusk__water { height:1px; margin-block-start:18px; background:var(--line); }
+  .dusk__mirrors, .dusk__descriptors, .dusk__details, .dusk .collection__delivery { display:none; }
 }

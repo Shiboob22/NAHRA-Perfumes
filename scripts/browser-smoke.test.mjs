@@ -4,6 +4,7 @@ import { chromium } from 'playwright-core';
 
 const url = process.env.NAHRA_PREVIEW_URL ?? 'http://127.0.0.1:4173/';
 const slowMobile = { viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true };
+const heroPoster = /\/assets\/hero\/[^/]+_Poster_v\d+\.(avif|webp)$/;
 let browser;
 
 before(async () => {
@@ -162,9 +163,9 @@ for (const { lang, width, height, dpr, portrait } of viewports) {
       assert.ok(result.fonts.includes(lang === 'ar' ? 'Reem Kufi' : 'Fraunces'));
       assert.ok(result.viewportFitted);
       assert.ok(requests.every(request => !/fonts\.(gstatic|googleapis)\.com/.test(request)));
-      const hero = requests.filter(request => /\/hero-collection.*\.(avif|webp|png)$/.test(request));
+      const hero = requests.filter(request => heroPoster.test(request));
       assert.equal(hero.length, 1);
-      assert.equal(hero[0].includes('portrait'), portrait);
+      assert.equal(hero[0].includes('9x16'), portrait);
       const candidate = Number(result.image.match(/-(\d+)\.(?:avif|webp)$/)?.[1]);
       assert.ok(candidate <= result.width * dpr * 1.25);
     });
@@ -197,7 +198,7 @@ for (const lang of ['en', 'ar']) {
       assert.equal(await page.locator('html').getAttribute('lang'), lang);
       assert.equal(await page.locator('html').getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr');
       assert.ok(await page.locator('#hero-title').isVisible());
-      assert.match(await page.locator('#top img').evaluate(img => img.currentSrc), /hero-collection-portrait/);
+      assert.match(await page.locator('#top img').evaluate(img => img.currentSrc), /9x16_Poster/);
       assert.equal(await page.locator('#scents a.dusk__choice').count(), 4);
     });
   });
@@ -259,11 +260,11 @@ test('the responsive bottle is sharp on a high-density desktop', async () => {
   });
 });
 
-test('scrolling can activate the page while the hero photo is stalled', async () => {
+test('scrolling can activate the page while the hero poster is stalled', async () => {
   await withPage(slowMobile, async page => {
     let release;
     const held = new Promise(resolve => { release = resolve; });
-    await page.route(/\/assets\/hero-collection.*\.(avif|webp|png)$/, async route => {
+    await page.route(heroPoster, async route => {
       await held;
       await route.continue();
     });
@@ -304,7 +305,7 @@ for (const lang of ['en', 'ar']) {
         const number = String(index + 1).padStart(2, '0');
         await page.goto(new URL('/scents/' + slug + '?lang=' + lang, url).href);
         assert.equal(await page.locator('.journey').getAttribute('lang'), lang);
-        assert.ok(await page.locator('.scent-heading p').isVisible());
+        assert.ok(await page.locator('.scent-heading > p').isVisible());
         assert.ok(await page.locator('.scent-campaign').evaluate((img, slug) => img.naturalWidth > 0 && img.currentSrc.includes(slug + '-lead'), slug));
         const delivery = page.locator('.scent-purchase a');
         assert.ok(await delivery.isVisible());
@@ -314,7 +315,7 @@ for (const lang of ['en', 'ar']) {
   });
 }
 
-test('the hero photograph keeps its framing when the first scroll activates motion', async () => {
+test('the hero poster keeps its framing when the first scroll activates motion', async () => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     for (const lang of ['en', 'ar']) {
       await withPage({ viewport, reducedMotion: 'no-preference' }, async page => {

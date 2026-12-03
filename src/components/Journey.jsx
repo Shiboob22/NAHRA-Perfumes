@@ -11,21 +11,25 @@ import Scents from './Scents.jsx';
 function ScentLead({ t, ar, link, scent }) {
   const copy = ar ? scent.arT : scent.en;
   const base = '/assets/gallery/' + scent.slug + '-lead';
+  const purchaseInHeading = scent.slug === 'zahr';
+  const purchase = <div className="scent-purchase product-copy">
+    {!purchaseInHeading && <p>{copy.notes}</p>}
+    <p>{t.house.size} · {t.four.price}</p>
+    <a className="btn btn--solid" href={link('/delivery') + '&scent=' + scent.num}>{t.order.infoTitle} {ar ? '←' : '→'}</a>
+    {purchaseInHeading && !WA && <p className="scent-availability">{t.order.availability}</p>}
+  </div>;
   return <div className={'scent-lead scent-lead--' + scent.slug}>
     <header className="scent-heading">
       <a className="journey-back" href={link('/') + '#scents'}>{ar ? '→' : '←'} {t.four.title}</a>
       {scent.house && <div className="kicker">{t.house.kicker}</div>}
       <h1 className="display"><small dir="ltr">{scent.num}</small> {ar ? scent.ar : scent.name}</h1>
       <p>{scent.house ? t.house.line : copy.line}</p>
+      {purchaseInHeading && purchase}
     </header>
     <img className="scent-campaign" width="960" height="888" src={base + '-960.webp'}
       srcSet={base + '-480.webp 480w, ' + base + '-960.webp 960w'}
       sizes="(min-width:820px) 53vw, 100vw" alt={copy.campaignAlt} />
-    <div className="scent-purchase product-copy">
-      <p>{copy.notes}</p>
-      <p>{t.house.size} · {t.four.price}</p>
-      <a className="btn btn--solid" href={link('/delivery') + '&scent=' + scent.num}>{t.order.infoTitle} {ar ? '←' : '→'}</a>
-    </div>
+    {!purchaseInHeading && purchase}
   </div>;
 }
 

@@ -8,7 +8,7 @@ const S = {
   en: {
     skip: 'Skip to content',
     nav: { scents: 'Scents', story: 'Story', craft: 'Craft', order: 'Order' },
-    hero: { l1: 'Named for', l2: 'the river.', sub: 'Four eaux de parfum, blended in small batches in Cairo.', discover: 'Explore the four scents', caption: 'Cairo · No. 01–04 · 50 ml EDP', alt: 'The four NAHRA bottles — Abnous, Asal, Zahr and Nahra — on a limestone slab in warm Cairo light', altBottle: 'No. 04 NAHRA, 50 ml bottle with its arched paper label' },
+    hero: { l1: 'Named for', l2: 'the river.', sub: 'Four eaux de parfum, blended in small batches in Cairo.', discover: 'Explore the four scents', caption: 'Cairo · No. 01–04 · 50 ml EDP', alt: 'The four NAHRA bottles — Abnous, Asal, Zahr and Nahra — on a limestone slab in warm Cairo light', altBottle: 'No. 04 NAHRA, 50 ml bottle with its arched paper label', posterAlt: 'Limestone steps beside a river with a distant sailboat at sunset', playFilm: 'Play film', pauseFilm: 'Pause film' },
     four: { kicker: 'No. 01–04', title: 'The four scents', intro: 'Four eaux de parfum, 50 ml each, blended in Cairo in small numbered batches.', house: 'House original', size: '50 ml · EDP', price: '650 EGP', order: 'Order' },
     story: {
       kicker: 'The story', opening: 'We blend NAHRA’s perfumes in Cairo, on the banks of the Nile.', alt: 'Worn limestone steps leading into the Nile at golden hour, a felucca sailing past the Cairo shore', caption: 'The Nile, Cairo · Nahr means river in Arabic',
@@ -40,7 +40,7 @@ const S = {
   ar: {
     skip: 'انتقل إلى المحتوى',
     nav: { scents: 'العطور', story: 'الحكاية', craft: 'الصنعة', order: 'اطلب' },
-    hero: { l1: 'من النهر', l2: 'أخذنا اسمنا.', sub: 'أربعة عطور بتركيز أو دو بارفان، نمزجها في القاهرة على دفعات صغيرة.', discover: 'اكتشف العطور الأربعة', caption: 'القاهرة · رقم ٠١–٠٤ · ٥٠ مل أو دو بارفان', alt: 'زجاجات نهرة الأربع — أبنوس وعسل وزهر ونهرة — على حجر جيري في ضوء القاهرة الدافئ', altBottle: 'نهرة رقم ٠٤، زجاجة ٥٠ مل بملصقها الورقي المقوّس' },
+    hero: { l1: 'من النهر', l2: 'أخذنا اسمنا.', sub: 'أربعة عطور بتركيز أو دو بارفان، نمزجها في القاهرة على دفعات صغيرة.', discover: 'اكتشف العطور الأربعة', caption: 'القاهرة · رقم ٠١–٠٤ · ٥٠ مل أو دو بارفان', alt: 'زجاجات نهرة الأربع — أبنوس وعسل وزهر ونهرة — على حجر جيري في ضوء القاهرة الدافئ', altBottle: 'نهرة رقم ٠٤، زجاجة ٥٠ مل بملصقها الورقي المقوّس', posterAlt: 'درجات من الحجر الجيري على ضفة النهر، وفلوكة في البعيد عند الغروب', playFilm: 'تشغيل الفيلم', pauseFilm: 'إيقاف الفيلم مؤقتًا' },
     four: { kicker: 'رقم ٠١–٠٤', title: 'العطور الأربعة', intro: 'أربعة عطور أو دو بارفان، ٥٠ مل لكلٍّ منها، تُمزج في القاهرة على دفعات صغيرة مرقّمة.', house: 'عطر الدار', size: '٥٠ مل · أو دو بارفان', price: '٦٥٠ ج.م', order: 'اطلب' },
     story: {
       kicker: 'الحكاية', opening: 'على ضفاف النيل في القاهرة، نمزج عطور نهرة.', alt: 'درجات من الحجر الجيري تنزل إلى النيل في ساعة الغروب، وفلوكة تبحر أمام شاطئ القاهرة', caption: 'النيل، القاهرة',

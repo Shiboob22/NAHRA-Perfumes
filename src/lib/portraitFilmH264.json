@@ -1,0 +1,42 @@
+[
+  {
+    "file": "01.mp4",
+    "start": 0.0,
+    "bytes": 1067857
+  },
+  {
+    "file": "02.m4s",
+    "start": 1.5,
+    "bytes": 1516124
+  },
+  {
+    "file": "03.m4s",
+    "start": 4.0,
+    "bytes": 358242
+  },
+  {
+    "file": "04.m4s",
+    "start": 6.0,
+    "bytes": 319691
+  },
+  {
+    "file": "05.m4s",
+    "start": 8.0,
+    "bytes": 816536
+  },
+  {
+    "file": "06.m4s",
+    "start": 9.5,
+    "bytes": 658853
+  },
+  {
+    "file": "07.m4s",
+    "start": 11.0,
+    "bytes": 1300718
+  },
+  {
+    "file": "08.m4s",
+    "start": 13.0,
+    "bytes": 1264193
+  }
+]

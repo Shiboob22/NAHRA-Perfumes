@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { SCENTS, scentPath } from '../lib/scents.js';
-const bottleSizes = '(max-width: 650px) clamp(122px, 35vw, 195px), clamp(140px, 19vw, 275px)';
-function Bottle({ slug, nearby, className }) {
+const bottleSizes = '(max-width: 400px) min(160px, calc(44vw - 8px)), (max-width: 650px) calc(44vw - 8px), clamp(140px, 19vw, 275px)';
+function Bottle({ slug, nearby, className, loading }) {
   const base = '/assets/gallery/' + slug + '-bottle-';
-  return <img className={className} alt="" sizes={bottleSizes}
+  return <img className={className} alt="" width="480" height="480" decoding="async" loading={loading} sizes={bottleSizes}
     srcSet={nearby ? [160, 224, 256, 320, 480, 960].map(w => base + w + '.webp ' + w + 'w').join(', ') : undefined}
     src={nearby ? base + '480.webp' : undefined} />;
 }
@@ -31,18 +31,20 @@ export default function DuskCollection({ t, ar, lang, arrow }) {
     <div className="dusk__scene" ref={scene} data-nearby={nearby}>
       <div className="dusk__shore" role="group" aria-labelledby="scents-title">
         {SCENTS.map((item, i) => <a key={item.num}
-          className="dusk__choice" aria-describedby={'note-' + item.slug} href={scentPath(item) + '?lang=' + lang}
+          className="dusk__choice" aria-labelledby={'scent-name-' + item.slug} aria-describedby={'scent-notes-' + item.slug}
+          href={scentPath(item) + '?lang=' + lang}
           onPointerEnter={event => { if (event.pointerType === 'mouse') setSelected(i); }}
           onFocus={() => setSelected(i)}>
-          <span className="dusk__name"><small dir="ltr">{item.num}</small> {ar ? item.ar : item.name}</span>
+          <span className="dusk__name" id={'scent-name-' + item.slug}><small dir="ltr">{item.num}</small> {ar ? item.ar : item.name}</span>
           <Bottle className="dusk__bottle" slug={item.slug} nearby={nearby} />
+          <span className="dusk__card-notes" id={'scent-notes-' + item.slug}>{(ar ? item.arT : item.en).notes}</span>
         </a>)}
       </div>
       <div className="dusk__water" aria-hidden="true" data-river="shore">
         <div className="dusk__mirrors">
           {SCENTS.map((item,i) => <div className="dusk__mirror" key={item.slug} data-active={i === selected}>
             <div className="dusk__texture" style={{backgroundImage: nearby && selected === i ? 'url(/assets/gallery/' + item.slug + '-campaign-960.webp)' : undefined}} />
-            <Bottle slug={item.slug} nearby={nearby} />
+            <Bottle slug={item.slug} nearby={nearby} loading="lazy" />
             {i === selected && <span className="dusk__ripple" />}
           </div>)}
         </div>
