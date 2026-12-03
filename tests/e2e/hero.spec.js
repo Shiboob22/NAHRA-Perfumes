@@ -89,14 +89,43 @@ test('the portrait film starts with one segment instead of downloading the compl
   expect(requests.map(path => path.split('/').at(-1))).toEqual(['01.mp4']);
 });
 
-test('the portrait text fade finishes above the bottle caps', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === 'desktop');
-  await page.goto('/?lang=en');
-  const media = page.locator('.hero__media');
-  expect(await media.evaluate(element => {
-    const { width, height } = element.getBoundingClientRect();
-    const drawnHeight = Math.max(height, width * 1280 / 720);
-    const capTop = height * .72 + drawnHeight * (.445 - .72);
-    return Number.parseFloat(getComputedStyle(element, '::after').height) < capTop;
-  })).toBe(true);
-});
+for (const lang of ['en', 'ar']) {
+  test(`the hero copy leaves the portrait film clear in ${lang}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'desktop');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/?lang=' + lang);
+    const copy = page.locator('.hero__copy');
+    const media = page.locator('.hero__media');
+    const panel = await copy.boundingBox();
+    const frame = await media.boundingBox();
+    expect(panel.y + panel.height).toBeLessThanOrEqual(frame.y + 1);
+    expect(frame.width / frame.height).toBeCloseTo(9 / 16, 2);
+    expect(await media.evaluate(element => getComputedStyle(element, '::after').content)).toBe('none');
+    await expect(copy.locator('a')).toHaveAttribute('href', '#scents');
+  });
+
+  test(`the house section pairs the No. 04 portrait and macro in ${lang}`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/?lang=' + lang);
+    const house = page.locator('#house');
+    await expect(house).toHaveAttribute('aria-labelledby', 'house-title');
+    await expect(house.getByRole('heading')).toContainText(lang === 'ar' ? 'نهرة' : 'NAHRA');
+    await expect(house.locator('a[href^="/scents/nahra"]')).toHaveAttribute('href', '/scents/nahra?lang=' + lang);
+    const portrait = house.locator('.house__portrait img');
+    const macro = house.locator('.house__macro img');
+    for (const [image, name] of [[portrait, 'feature-04'], [macro, 'gallery-04-macro']]) {
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((img, asset) => img.naturalWidth > 0 && img.currentSrc.includes(asset), name)).toBe(true);
+    }
+    const copy = await house.locator('.house__intro').boundingBox();
+    const mainImage = await portrait.boundingBox();
+    const detail = await macro.boundingBox();
+    if (testInfo.project.name === 'desktop') {
+      if (lang === 'ar') expect(mainImage.x + mainImage.width).toBeLessThan(copy.x);
+      else expect(copy.x + copy.width).toBeLessThan(mainImage.x);
+    } else {
+      expect(copy.y + copy.height).toBeLessThan(mainImage.y);
+    }
+    expect(mainImage.y + mainImage.height).toBeLessThan(detail.y);
+  });
+}

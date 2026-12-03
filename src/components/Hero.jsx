@@ -104,17 +104,8 @@ export default function Hero({ t, dir }) {
 
   return (
     <section id="top" className="hero" aria-labelledby="hero-title">
-      <div className="hero__media">
-        <picture>
-          <source media={wideHero} srcSet={heroAsset('16x9', 'Poster', 'webp')} />
-          <source type="image/avif" srcSet={heroAsset('9x16', 'Poster', 'avif')} />
-          <img src={heroAsset('9x16', 'Poster', 'webp')} className="hero__image" alt={t.hero.posterAlt} fetchpriority="high" />
-        </picture>
-        {ratio && <HeroFilm key={ratio} ratio={ratio} labels={t.hero} />}
-        <div className="hero__anchor" data-river="hero" aria-hidden="true" />
-      </div>
       <div className="hero__copy" dir={dir}>
-        <div className="hero__intro hero__portrait-copy">
+        <div className="hero__intro">
           <h1 id="hero-title" className="display hero__title">
             <span>{t.hero.l1}</span>
             <span><span className="u-river">{t.hero.l2}</span></span>
@@ -124,6 +115,15 @@ export default function Hero({ t, dir }) {
             <a className="btn btn--solid" href="#scents">{t.hero.discover}</a>
           </div>
         </div>
+      </div>
+      <div className="hero__media">
+        <picture>
+          <source media={wideHero} srcSet={heroAsset('16x9', 'Poster', 'webp')} />
+          <source type="image/avif" srcSet={heroAsset('9x16', 'Poster', 'avif')} />
+          <img src={heroAsset('9x16', 'Poster', 'webp')} className="hero__image" alt={t.hero.posterAlt} fetchpriority="high" />
+        </picture>
+        {ratio && <HeroFilm key={ratio} ratio={ratio} labels={t.hero} />}
+        <div className="hero__anchor" data-river="hero" aria-hidden="true" />
       </div>
       <p className="label hero__caption" dir={dir}>{t.hero.caption}</p>
     </section>

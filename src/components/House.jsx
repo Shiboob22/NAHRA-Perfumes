@@ -20,12 +20,11 @@ export default function House({ t, ar, dir, arrow }) {
           {WA && <a data-reveal className="link-u link-u--light" href={wa} target="_blank" rel="noopener" aria-label={t.order.label(sc.num, sc.name)}>{t.four.order} <span aria-hidden="true">{arrow}</span></a>}
         </div>
         <div className="house__portrait">
-          <Picture defer name="feature-04" sizes="100vw" alt={t.house.alt} loading="lazy" />
+          <Picture defer name="feature-04" sizes="(min-width: 1000px) 53vw, 88vw" alt={t.house.alt} loading="lazy" />
         </div>
       </div>
       <figure data-reveal className="house__macro">
-        <Picture defer name="gallery-04-macro" sizes="88vw" alt={t.house.macroAlt} loading="lazy" />
-        <figcaption dir={dir} className="label">{t.house.macro}</figcaption>
+        <Picture defer name="gallery-04-macro" sizes="(min-width: 1600px) 920px, (min-width: 1000px) 53vw, 88vw" alt={t.house.macroAlt} loading="lazy" />
       </figure>
     </section>
   );

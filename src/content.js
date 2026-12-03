@@ -19,7 +19,7 @@ const S = {
       ],
       quote: 'Every scent carries a trace of its place.'
     },
-    house: { kicker: 'The house original', line: 'Amber, slow smoke, warm stone at dusk.', size: '50 ml · Eau de parfum', alt: 'No. 04 NAHRA bottle, amber liquid, on dark stone in low evening light', macro: 'Amber glass beneath the black sphere cap.', macroAlt: 'Close-up of the black sphere cap, amber glass shoulder and paper label of No. 04 NAHRA' },
+    house: { kicker: 'The house original', line: 'Amber, slow smoke, warm stone at dusk.', size: '50 ml · Eau de parfum', alt: 'No. 04 NAHRA bottle, amber liquid, on dark stone in low evening light', macroAlt: 'Close-up of the black sphere cap, amber glass shoulder and paper label of No. 04 NAHRA' },
     craft: {
       kicker: 'The craft', title: 'Blended in Cairo. Batch by batch.', sub: 'We write the batch number by hand on every bottle’s label.',
       photo: 'A hand writing batch number B-047 in ink on the arched No. 04 NAHRA label, the bottle behind',
@@ -51,7 +51,7 @@ const S = {
       ],
       quote: 'لكلّ عطرٍ أثرٌ من المكان.'
     },
-    house: { kicker: 'عطر الدار الأصلي', line: 'عنبر، ودخان هادئ، وحجر دافئ عند الغروب.', size: '٥٠ مل · أو دو بارفان', alt: 'زجاجة نهرة رقم ٠٤ بسائلها العنبري على حجر داكن في ضوء المساء الخافت', macro: 'زجاج كهرماني أسفل الغطاء الأسود الكروي.', macroAlt: 'لقطة قريبة للغطاء الكروي الأسود وكتف الزجاجة العنبري والملصق الورقي لعطر نهرة رقم ٠٤' },
+    house: { kicker: 'عطر الدار الأصلي', line: 'عنبر، ودخان هادئ، وحجر دافئ عند الغروب.', size: '٥٠ مل · أو دو بارفان', alt: 'زجاجة نهرة رقم ٠٤ بسائلها العنبري على حجر داكن في ضوء المساء الخافت', macroAlt: 'لقطة قريبة للغطاء الكروي الأسود وكتف الزجاجة العنبري والملصق الورقي لعطر نهرة رقم ٠٤' },
     craft: {
       kicker: 'الصنعة', title: 'تُمزج في القاهرة. دفعة بعد دفعة.', sub: 'نكتب رقم الدفعة بخط اليد على ملصق كل زجاجة.',
       photo: 'يد تكتب رقم الدفعة B-047 بالحبر على ملصق نهرة رقم ٠٤ المقوّس، والزجاجة خلفه',
